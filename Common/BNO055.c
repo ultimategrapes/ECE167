@@ -292,7 +292,6 @@ int8_t BNO055_Init(void) {
     byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_OPR_MODE_ADDR, OPERATION_MODE_CONFIG);
     DelayMicros(25000); // delay between changing op modes > 19 msec
     byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PWR_MODE_ADDR, POWER_MODE_NORMAL);
-    DelayMicros(30000);
     /*set the register page to page 1*/
     byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR, BNO055_PAGE1);
     /* Config gyro for 250 dps */
@@ -300,13 +299,11 @@ int8_t BNO055_Init(void) {
     /* Config accelerometer to +/- 2g */
     byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_ACC_CONFIG, ACC_CONFIG_PARAMS);
     /*set the register page to page 0*/
-    DelayMicros(30000);
     byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR, BNO055_PAGE0);
     /*set units*/
-    DelayMicros(30000);
+    DelayMicros(20000);
     byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_UNIT_SEL_ADDR, UNITS_PARAM);
     /* Set operation mode to AMG */
-    DelayMicros(30000);
     byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_OPR_MODE_ADDR, OPERATION_MODE_AMG);
     DelayMicros(30000);
     return byteReturn;
@@ -423,7 +420,7 @@ void DelayMicros(uint32_t microsec) {
 }
 
 // BNO055 TEST HARNESS
-//#define BNO055_TEST
+#define BNO055_TEST
 #ifdef BNO055_TEST
 #define TEST_HARNESS
 
@@ -441,7 +438,7 @@ int main(void) {
         printf("Initialization succeeded\r\n");
         while (TRUE) {
             printf("Gyro: (%+06d, %+06d, %+06d)   ", BNO055_ReadGyroX(), BNO055_ReadGyroY(), BNO055_ReadGyroZ());
-            printf("Accel: (%+06d, %+06d, %+06d)   ", BNO055_ReadAccelX(), BNO055_ReadAccelY(), BNO055_ReadAccelZ());
+            printf("Accel: (%+06d, %+06d, %d)   ", BNO055_ReadAccelX(), BNO055_ReadAccelY(), BNO055_ReadAccelZ());
             printf("Mag: (%+06d, %+06d, %+06d)   ", BNO055_ReadMagX(), BNO055_ReadMagY(), BNO055_ReadMagZ());
             printf("Temp: %+06d", BNO055_ReadTemp());
             printf("\r\n");
@@ -449,6 +446,13 @@ int main(void) {
             //HAL_Delay(100);
         }
     }
+    
+   /*
+    unsigned char byteReturn = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_OPR_MODE_ADDR);
+    printf("BNO055 op-mode = 0x%x\r\n", byteReturn);
+    byteReturn = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_CHIP_ID_ADDR);
+    printf("BNO055 chip ID = 0x%x\r\n", byteReturn);
+    */
     while (TRUE);
     
 }

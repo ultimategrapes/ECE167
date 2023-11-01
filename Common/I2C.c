@@ -92,18 +92,8 @@ unsigned char I2C_ReadRegister(unsigned char I2CAddress,unsigned char deviceRegi
 unsigned char I2C_WriteReg(unsigned char I2CAddress, unsigned char deviceRegisterAddress, uint8_t data) {
     HAL_StatusTypeDef ret;
     I2CAddress = I2CAddress << 1; // use 8-bit address
-    uint8_t* data_ptr = &deviceRegisterAddress;
 
-    // start condition
-    ret = HAL_I2C_Master_Transmit(&hi2c2, I2CAddress, &deviceRegisterAddress, 1, HAL_MAX_DELAY); // wait for it to end, this is internal and can not stall 
-    if (ret != HAL_OK) {
-        printf("I2C Tx Error on write start condition\r\n");
-        return ERROR;
-    }
-
-    // send byte
-    data_ptr = &data;
-    ret = HAL_I2C_Master_Transmit(&hi2c2, I2CAddress, &data, 1, HAL_MAX_DELAY); // wait for it to end, this is internal and can not stall
+    ret = HAL_I2C_Mem_Write(&hi2c2, I2CAddress, deviceRegisterAddress, I2C_MEMADD_SIZE_8BIT, &data, 1, HAL_MAX_DELAY);
     if (ret != HAL_OK) {
         printf("I2C Tx Error on write data\r\n");
         return ERROR;
