@@ -420,7 +420,7 @@ void DelayMicros(uint32_t microsec) {
 }
 
 // BNO055 TEST HARNESS
-#define BNO055_TEST
+//#define BNO055_TEST
 #ifdef BNO055_TEST
 #define TEST_HARNESS
 
@@ -438,7 +438,7 @@ int main(void) {
         printf("Initialization succeeded\r\n");
         while (TRUE) {
             printf("Gyro: (%+06d, %+06d, %+06d)   ", BNO055_ReadGyroX(), BNO055_ReadGyroY(), BNO055_ReadGyroZ());
-            printf("Accel: (%+06d, %+06d, %d)   ", BNO055_ReadAccelX(), BNO055_ReadAccelY(), BNO055_ReadAccelZ());
+            printf("Accel: (%+06d, %+06d, %+06d)   ", BNO055_ReadAccelX(), BNO055_ReadAccelY(), BNO055_ReadAccelZ());
             printf("Mag: (%+06d, %+06d, %+06d)   ", BNO055_ReadMagX(), BNO055_ReadMagY(), BNO055_ReadMagZ());
             printf("Temp: %+06d", BNO055_ReadTemp());
             printf("\r\n");
