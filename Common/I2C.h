@@ -9,7 +9,7 @@
 #define	I2C_H
 
 /**
- * @Function I2C_Init(Rate)
+ * @Function I2C_Init(void)
  * @param None
  * @return SUCCESS or ERROR
  * @brief  Initializes the I2C System at standard speed (1Kbps)
