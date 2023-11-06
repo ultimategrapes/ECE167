@@ -74,10 +74,10 @@ int8_t Uart1_rx(char* data, uint8_t size) {
 }
 
 /**
- * @Function Uart1_tx(unsigned char data)
- * @param data - byte to transmit
+ * @Function Uart1_tx(char* data)
+ * @param data - byte buffer to transmit
  * @return SUCCESS or ERROR
- * @brief  Transmits a byte on uart1
+ * @brief  Transmits a null-terminated btye string on uart1
  * @author Adam Korycki, 2023.11.02 */
 int8_t Uart1_tx(char* data) {
     if (init_status_uart1 == FALSE) {
@@ -138,10 +138,10 @@ int8_t Uart6_rx(char* data, uint8_t size) {
 }
 
 /**
- * @Function Uart6_tx(unsigned char data)
- * @param data - byte to transmit
+ * @Function Uart6_tx(char* data)
+ * @param data - byte buffer to transmit
  * @return SUCCESS or ERROR
- * @brief  Transmits a byte on uart6
+ * @brief  Transmits a null-terminated btye string on uart6
  * @author Adam Korycki, 2023.11.02 */
 int8_t Uart6_tx(char* data) {
     if (init_status_uart6 == FALSE) {
@@ -152,7 +152,7 @@ int8_t Uart6_tx(char* data) {
     return SUCCESS;
 }
 
-#define UART_TEST
+//#define UART_TEST
 #ifdef UART_TEST //UART TEST HARNESS
 
 #include <stdio.h>

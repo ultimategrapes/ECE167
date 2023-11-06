@@ -35,7 +35,7 @@ int8_t Uart1_Init(int Rate);
 int8_t Uart1_rx(char* data, uint8_t size);
 
 /**
- * @Function Uart1_tx(unsigned char data)
+ * @Function Uart1_tx(char* data)
  * @param data - byte buffer to transmit
  * @return SUCCESS or ERROR
  * @brief  Transmits a null-terminated btye string on uart1
