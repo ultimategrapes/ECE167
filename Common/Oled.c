@@ -13,7 +13,7 @@
 
 void OledInit(void)
 {
-    // First initialize the PIC32 to be able to talk over SPI to the OLED.
+    // First initialize the STM32 to be able to talk over I2C to the OLED.
     OledHostInit();
 
     // Now send initialization commands to the OLED.
