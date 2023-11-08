@@ -26,21 +26,22 @@ UART_HandleTypeDef huart6;
 int8_t Uart1_Init(int Rate);
 
 /**
- * @Function Uart1_rx(char* data, uint8_t size)
+ * @Function Uart1_rx(uint8_t* data, uint8_t size)
  * @param data - pointer to received buffer
  * @param size - number of byte read from buffer
  * @return SUCCESS or ERROR
  * @brief  Reads data from the rx buffer for uart1.
  * @author Adam Korycki, 2023.11.02 */
-int8_t Uart1_rx(char* data, uint8_t size);
+int8_t Uart1_rx(uint8_t* data, uint16_t size);
 
 /**
- * @Function Uart1_tx(char* data)
+ * @Function Uart1_tx(uint8_t* data)
  * @param data - byte buffer to transmit
+ * @param size - number of byte send from buffer
  * @return SUCCESS or ERROR
- * @brief  Transmits a null-terminated btye string on uart1
+ * @brief  Transmits <size> number of bytes on uart1
  * @author Adam Korycki, 2023.11.02 */
-int8_t Uart1_tx(char* data);
+int8_t Uart1_tx(uint8_t* data, uint16_t size);
 
 /**
  * @Function Uart6_Init(Rate)
@@ -51,20 +52,21 @@ int8_t Uart1_tx(char* data);
 int8_t Uart6_Init(int Rate);    
 
 /**
- * @Function Uart6_rx(char* data, uint8_t size)
+ * @Function Uart6_rx(uint8_t* data, uint8_t size)
  * @param data - pointer to received buffer
  * @param size - number of byte read from buffer
  * @return SUCCESS or ERROR
  * @brief  Reads data from the rx buffer for uart6.
  * @author Adam Korycki, 2023.11.02 */
-int8_t Uart6_rx(char* data, uint8_t size);
+int8_t Uart6_rx(uint8_t* data, uint16_t size);
 
 /**
- * @Function Uart6_tx(char* data)
+ * @Function Uart6_tx(uint8_t* data)
  * @param data - byte buffer to transmit
+ * @param size - number of bytes to send from buffer
  * @return SUCCESS or ERROR
- * @brief  Transmits a null-terminated btye string on uart6
+ * @brief  Transmits <size> number of bytes on uart6
  * @author Adam Korycki, 2023.11.02 */
-int8_t Uart6_tx(char* data);
+int8_t Uart6_tx(uint8_t* data, uint16_t size);
 
 #endif

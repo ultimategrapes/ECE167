@@ -8,6 +8,7 @@
  */
 
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 #include <uart.h>
 
@@ -54,19 +55,15 @@ int8_t Uart1_Init(int Rate) {
 }
 
 /**
- * @Function Uart1_rx(char* data, uint8_t size)
+ * @Function Uart1_rx(uint8_t* data, uint8_t size)
  * @param data - pointer to received buffer
- * @param size - number of byte read from buffer
+ * @param size - number of bytes to read from buffer
  * @return SUCCESS or ERROR
  * @brief  Reads data from the rx buffer for uart1.
  * @author Adam Korycki, 2023.11.02 */
-int8_t Uart1_rx(char* data, uint8_t size) {
+int8_t Uart1_rx(uint8_t* data, uint16_t size) {
     if (init_status_uart1 == FALSE) {
         printf("Uart1 not yet initialized\r\n");
-        return ERROR;
-    }
-    if (size < 1 || size > 80) {
-        printf("rx size must be between 1 and 80\r\n");
         return ERROR;
     }
     HAL_UART_Receive_IT(&huart1, data, size);
@@ -74,17 +71,18 @@ int8_t Uart1_rx(char* data, uint8_t size) {
 }
 
 /**
- * @Function Uart1_tx(char* data)
+ * @Function Uart1_tx(uint8_t* data)
  * @param data - byte buffer to transmit
+ * @param size - number of bytes to send from buffer
  * @return SUCCESS or ERROR
- * @brief  Transmits a null-terminated btye string on uart1
+ * @brief  Transmits <size> number of bytes on uart1
  * @author Adam Korycki, 2023.11.02 */
-int8_t Uart1_tx(char* data) {
+int8_t Uart1_tx_(uint8_t* data, uint16_t size) {
     if (init_status_uart1 == FALSE) {
         printf("Uart1 not yet initialized\r\n");
         return ERROR;
     }
-    HAL_UART_Transmit_IT(&huart1, data, strlen(data));
+    HAL_UART_Transmit_IT(&huart1, data, size);
     return SUCCESS;
 }
 
@@ -118,19 +116,15 @@ int8_t Uart6_Init(int Rate) {
 }
 
 /**
- * @Function Uart6_rx(char* data, uint8_t size)
+ * @Function Uart6_rx(uint8_t* data, uint8_t size)
  * @param data - pointer to received buffer
- * @param size - number of byte read from buffer
+ * @param size - number of bytes to read from buffer
  * @return SUCCESS or ERROR
  * @brief  Reads data from the rx buffer for uart6.
  * @author Adam Korycki, 2023.11.02 */
-int8_t Uart6_rx(char* data, uint8_t size) {
+int8_t Uart6_rx(uint8_t* data, uint16_t size) {
     if (init_status_uart6 == FALSE) {
         printf("Uart1 not yet initialized\r\n");
-        return ERROR;
-    }
-    if (size < 1 || size > 80) {
-        printf("rx size must be between 1 and 80\r\n");
         return ERROR;
     }
     HAL_UART_Receive_IT(&huart6, data, size);
@@ -138,17 +132,18 @@ int8_t Uart6_rx(char* data, uint8_t size) {
 }
 
 /**
- * @Function Uart6_tx(char* data)
+ * @Function Uart6_tx(uint8_t* data)
  * @param data - byte buffer to transmit
+ * @param size - number of bytes to send from buffer
  * @return SUCCESS or ERROR
- * @brief  Transmits a null-terminated btye string on uart6
+ * @brief  Transmits <size> number of bytes on uart6
  * @author Adam Korycki, 2023.11.02 */
-int8_t Uart6_tx(char* data) {
+int8_t Uart6_tx(uint8_t* data, uint16_t size) {
     if (init_status_uart6 == FALSE) {
         printf("Uart6 not yet initialized\r\n");
         return ERROR;
     }
-    HAL_UART_Transmit_IT(&huart6, data, strlen(data));
+    HAL_UART_Transmit_IT(&huart6, data, size);
     return SUCCESS;
 }
 
@@ -163,19 +158,22 @@ int8_t Uart6_tx(char* data) {
 #include <uart.h>
 
 /* connect UART1 and UART6 together, 
- * if "Hello World!" is printed to std_out over uart2 then all is well */
+ * if a classic chant is printed to std_out over uart2 then all is well */
 int main(void) {
     BOARD_Init();
 
     if ((Uart1_Init(115200) == SUCCESS) && (Uart6_Init(115200) == SUCCESS)) {
         printf("uarts initialized\r\n");
-        char rx[20];
-        char str[] = "Hello World!\r\n";
+        char rx[80];
+        char tx[80];
+        uint32_t beer = 0;
 
        while (TRUE) {
-        Uart6_tx(str);
-        Uart1_rx(rx, strlen(str));
+        sprintf(tx, "%d bottles of beer on the wall\r\n", beer);
+        Uart6_tx(tx, strlen(tx));
+        Uart1_rx(rx, strlen(tx));
         printf("%s", rx);
+        beer++;
         HAL_Delay(100);
        }
     }
