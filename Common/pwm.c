@@ -21,7 +21,10 @@
 #define SUCCESS ((int8_t) 1)
 #endif
 
-static unsigned int pwm_freq = 1000; // [hz] default frequency 
+#define NUM_CHANNELS 6 // number of pwm possible channels
+
+static unsigned int pwm_freq = 1000; // [1 khz] default frequency 
+static uint32_t duty_cycles[NUM_CHANNELS]; // to store the duty cycles of each channel
 static uint8_t init_status = FALSE;
 static unsigned char pinsAdded = 0x00;
 
@@ -29,7 +32,7 @@ static unsigned char pinsAdded = 0x00;
  * @Function PWM_Init(void)
  * @param None
  * @return SUCCESS or ERROR
- * @brief  Initializes the timer for the PWM system and set is to the default frequency
+ * @brief  Initializes the timer for the PWM system and set is to the default frequency of 1 khz
  * @author Adam Korycki, 2023.10.05 */
 char PWM_Init(void) {
     if (init_status == FALSE) { // if PWM module has not been inited
@@ -147,6 +150,35 @@ char PWM_SetFrequency(unsigned int NewFrequency) {
     
     TIM1->ARR = TIM4->ARR = (uint32_t)(1000000.0/NewFrequency) - 1; // set auto-reload registers (ARR) accordingly (1 Mhz timer)
     pwm_freq = NewFrequency;
+
+    // update to preserve duty cycle after frequency change
+    unsigned char mask = 1;
+    for (int i = 0; i < NUM_CHANNELS; i++) {
+        if ((pinsAdded & mask) != 0) { // if pin i has been added, update duty cycle with new frequency
+            switch(i) {
+                case 0:
+                    PWM_SetDutyCycle(PWM_0, duty_cycles[i]);
+                    break;
+                case 1:
+                    PWM_SetDutyCycle(PWM_1, duty_cycles[i]);
+                    break;
+                case 2:
+                    PWM_SetDutyCycle(PWM_2, duty_cycles[i]);
+                    break;
+                case 3:
+                    PWM_SetDutyCycle(PWM_3, duty_cycles[i]);
+                    break;
+                case 4:
+                    PWM_SetDutyCycle(PWM_4, duty_cycles[i]);
+                    break;
+                case 5:
+                    PWM_SetDutyCycle(PWM_5, duty_cycles[i]);
+                    break;
+            }
+        }
+        mask = mask << 1; // shift bitmask
+    }
+
     return SUCCESS;
 }
 
@@ -179,24 +211,30 @@ char PWM_SetDutyCycle(struct PWM PWM_x, unsigned int Duty) {
         return ERROR;
     }
     
-    switch(PWM_x.mask) { // set capture compare register (CCR) to correct value
+    switch(PWM_x.mask) { // set capture compare register (CCR) to correct value and save duty cycle value
         case 0x1: // PWM_0
             TIM1->CCR1 = (uint32_t)((Duty/100.0)*(TIM1->ARR));
+            duty_cycles[0] = Duty;
             break;
         case 0x2: // PWM_1
             TIM1->CCR2 = (uint32_t)((Duty/100.0)*(TIM1->ARR));
+            duty_cycles[1] = Duty;
             break;
         case 0x4: // PWM_2
             TIM1->CCR3 = (uint32_t)((Duty/100.0)*(TIM1->ARR));
+            duty_cycles[2] = Duty;
             break;
         case 0x8: // PWM_3
             TIM1->CCR4 = (uint32_t)((Duty/100.0)*(TIM1->ARR));
+            duty_cycles[3] = Duty;
             break;
         case 0x10: // PWM_4
             TIM4->CCR1 = (uint32_t)((Duty/100.0)*(TIM1->ARR));
+            duty_cycles[4] = Duty;
             break;
         case 0x20: // PWM_5
             TIM4->CCR3 = (uint32_t)((Duty/100.0)*(TIM1->ARR));
+            duty_cycles[5] = Duty;
             break;
     }
 
@@ -207,7 +245,7 @@ char PWM_SetDutyCycle(struct PWM PWM_x, unsigned int Duty) {
  * Function: PWM_End
  * @param None
  * @return SUCCESS or ERROR
- * @remark Disables the PWM sub-system and releases all pins.
+ * @remark Deinitializes the PWM system
  * @author Adam Korycki, 2023.10.05  */
 char PWM_End(void) {
     if (init_status == FALSE) { // if pwm module has not been initialized
@@ -245,18 +283,33 @@ int main(void) {
     TIMER_Init();
     if (PWM_Init() == SUCCESS) {
         printf("pwm initialized\r\n");
-        if (PWM_AddPin(PWM_1) == ERROR) {
-            printf("pwm add_pin() error\r\n");
-            return -1;
-        }
 
-        PWM_SetFrequency(100);
-        if (PWM_SetDutyCycle(PWM_1, 50) == ERROR) {
+        // add all pins and set duty cycles
+        if (PWM_SetDutyCycle(PWM_0, 10) == ERROR) {
             printf("pwm set duty cycle error\r\n");
             return -1;
         }
-        PWM_SetFrequency(10000);
-        PWM_SetDutyCycle(PWM_1, 50);
+        if (PWM_SetDutyCycle(PWM_1, 20) == ERROR) {
+            printf("pwm set duty cycle error\r\n");
+            return -1;
+        }
+        if (PWM_SetDutyCycle(PWM_2, 30) == ERROR) {
+            printf("pwm set duty cycle error\r\n");
+            return -1;
+        }
+        if (PWM_SetDutyCycle(PWM_3, 50) == ERROR) {
+            printf("pwm set duty cycle error\r\n");
+            return -1;
+        }
+        if (PWM_SetDutyCycle(PWM_4, 75) == ERROR) {
+            printf("pwm set duty cycle error\r\n");
+            return -1;
+        }
+        if (PWM_SetDutyCycle(PWM_5, 100) == ERROR) {
+            printf("pwm set duty cycle error\r\n");
+            return -1;
+        }
+        PWM_SetFrequency(5000);
     }
 
     while (TRUE);

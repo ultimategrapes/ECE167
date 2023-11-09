@@ -35,7 +35,7 @@ const struct PWM PWM_5 = {&htim4, TIM_CHANNEL_3, 0x20};
  * @Function PWM_Init(void)
  * @param None
  * @return SUCCESS or ERROR
- * @brief  Initializes the timer for the PWM system and set to the default frequency
+ * @brief  Initializes the timer for the PWM system and set to the default frequency of 1 khz
  * @note  None.
  * @author Adam Korycki, 2023.10.05 */
 char PWM_Init(void);
