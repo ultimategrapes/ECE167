@@ -97,6 +97,31 @@ uint32_t TIMERS_GetSystemClockFreq(void) {
 
 /* timer callback */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
-    ms++;     // update millisecond count
-    us+=1000; // update microsecond count
+    if (htim == &htim2) {
+        ms++;     // update millisecond count
+        us+=1000; // update microsecond count
+    }
 }
+
+//#define TIMERS_TEST
+#ifdef TIMERS_TEST // TIMERS TEST HARNESS
+//SUCCESS - printed microsecond and millisecond values are are around 100 ms apart
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <Board.h>
+#include <timers.h>
+
+
+int main(void) {
+    BOARD_Init();
+    TIMER_Init();
+
+    uint32_t init_ms = TIMERS_GetMilliSeconds();
+    uint32_t init_us = TIMERS_GetMicroSeconds();
+    while(TRUE) {
+        printf("ms: %011d\r\nus: %011d\r\n\r\n", TIMERS_GetMilliSeconds()-init_ms, TIMERS_GetMicroSeconds()-init_us);
+        HAL_Delay(100);
+    }
+}
+#endif

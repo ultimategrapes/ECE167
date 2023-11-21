@@ -31,20 +31,20 @@
  *              // EXTI line interrupt detected 
  *              if(__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_4) != RESET) {
  * 
- *              // anything that needs to happen when PB4 (ENC_A) changes state
+ *                  // anything that needs to happen when PB4 (ENC_A) changes state
  * 
- *              __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_4); // clear interrupt flag
+ *                  __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_4); // clear interrupt flag
  *              }
  *          }
  * 
  *          // external interrupt ISR for pin PB5 
- *          void EXTI5_IRQHandler(void) {
+ *          void EXTI9_5_IRQHandler(void) {
  *              // EXTI line interrupt detected 
  *              if(__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_5) != RESET) {
  * 
- *              // anything that needs to happen when PB5 (ENC_B) changes state
+ *                  // anything that needs to happen when PB5 (ENC_B) changes state
  * 
- *              __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_5); // clear interrupt flag
+ *                  __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_5); // clear interrupt flag
  *              }
  *          }
  */

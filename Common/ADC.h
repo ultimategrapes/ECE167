@@ -14,12 +14,12 @@
 
 ADC_HandleTypeDef hadc1;
 
-#define ADC_0 ADC_CHANNEL_10
-#define ADC_1 ADC_CHANNEL_11
-#define ADC_2 ADC_CHANNEL_12
-#define ADC_3 ADC_CHANNEL_13
-#define ADC_4 ADC_CHANNEL_0
-#define ADC_5 ADC_CHANNEL_1
+#define ADC_0 ADC_CHANNEL_1
+#define ADC_1 ADC_CHANNEL_10
+#define ADC_2 ADC_CHANNEL_11
+#define ADC_3 ADC_CHANNEL_12
+#define ADC_4 ADC_CHANNEL_13
+#define ADC_5 ADC_CHANNEL_0
 
 /**
  * @function ADC_Init(void)

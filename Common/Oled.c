@@ -193,6 +193,8 @@ void OledUpdate(void)
 //#define OLED_TEST
 #ifdef OLED_TEST
 #include <stdio.h>
+#include <Board.h>
+#include <Oled.h>
 
 int main(void) {
     BOARD_Init();
@@ -207,8 +209,7 @@ int main(void) {
     OledUpdate();
     printf("\r\nTesting at " __TIME__);
     */
-    while(1);
-    return 0;
+    while(TRUE){}
 }
 
 #endif

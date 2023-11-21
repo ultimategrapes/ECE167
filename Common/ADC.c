@@ -97,3 +97,33 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc) {
 	// Read & Update The ADC Result
 	ADC_RES = HAL_ADC_GetValue(&hadc1);
 }
+
+//#define ADC_TEST
+#ifdef ADC_TEST //ADC TEST HARNESS
+// SUCCESS - printed analog values for each channel are correct
+
+#include <stdio.h>
+#include <Board.h>
+#include <ADC.h>
+
+int main(void) {
+	BOARD_Init();
+	char ret = ADC_Init();
+
+	if (ret != ERROR) {
+		while (TRUE) {
+			printf("ADC_0 = %d\r\n", ADC_Read(ADC_0));
+			printf("ADC_1 = %d\r\n", ADC_Read(ADC_1));
+			printf("ADC_2 = %d\r\n", ADC_Read(ADC_2));
+			printf("ADC_3 = %d\r\n", ADC_Read(ADC_3));
+			printf("ADC_4 = %d\r\n", ADC_Read(ADC_4));
+			printf("ADC_5 = %d\r\n\r\n", ADC_Read(ADC_5));
+			HAL_Delay(500);
+		}
+	}
+	else {
+		printf("ADC init error");
+	}
+}
+
+#endif

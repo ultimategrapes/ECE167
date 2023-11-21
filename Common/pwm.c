@@ -271,6 +271,14 @@ char PWM_End(void) {
 // PWM TEST HARNESS
 //#define PWM_TEST
 #ifdef PWM_TEST
+// SUCCESS - 
+ // PWM_0 = 10 DC
+ // PWM_1 = 20 DC
+ // PWM_2 = 30 DC
+ // PWM_3 = 50 DC
+ // PWM_4 = 75 DC
+ // PWM_5 = 100 DC
+ // ALL CHANNELS @ 5 khz
 
 #include <stdio.h>
 #include <stdlib.h>

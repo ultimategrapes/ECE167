@@ -7,6 +7,7 @@
 
 
 #include <Board.h>
+#include <leds.h>
 
 void SystemClock_Config(void);
 static void Board_GPIO_Init(void);
@@ -32,7 +33,7 @@ static uint8_t init_status = FALSE;
  * @function BOARD_Init(void)
  * @param None
  * @return None
- * @brief Set the clocks up for the board, initializes the serial port and blue push button (B1)
+ * @brief Set the clocks up for the board, initializes the serial port and sets the leds to low
  * @author Adam Korycki, 2023.09.03  */
 void BOARD_Init() {
   if (init_status == FALSE) { // if Board has not been initialized
@@ -44,6 +45,7 @@ void BOARD_Init() {
     Board_GPIO_Init();
     /* Configure usb-UART2 @ 115200 baud */
     USART2_UART_Init();
+    LEDS_Init();
     init_status = TRUE;
   }
 }
@@ -142,6 +144,8 @@ static void Board_GPIO_Init(void)
   __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOH_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
+  __HAL_RCC_GPIOD_CLK_ENABLE();
 
   /*Configure GPIO pin : B1_Pin (blue push button)*/
   GPIO_InitStruct.Pin = B1_Pin;

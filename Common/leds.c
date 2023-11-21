@@ -18,8 +18,6 @@
  * @brief Initializes GPIO outputs for the eight leds on the IO shield
  * @author Adam Korycki, 2023.11.15 */
 void LEDS_Init(void) {
-    BOARD_Init();
-
     //enable GPIO clocks for ports C and B
     __HAL_RCC_GPIOC_CLK_ENABLE();
     __HAL_RCC_GPIOB_CLK_ENABLE();
@@ -53,3 +51,25 @@ void set_leds(uint8_t leds) {
     HAL_GPIO_WritePin(GPIOB, GPIO_PIN_2, (leds >> 6) & 0x1);
     HAL_GPIO_WritePin(GPIOB, GPIO_PIN_3, (leds >> 7) & 0x1);
 }
+
+//#define LEDS_TEST
+#ifdef LEDS_TEST // LED TEST HARNESS
+// SUCCESS - leds on IO shield are shown to be counting up in binary with D1 as the lsb. Counting should roll over
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <Board.h>
+#include <leds.h>
+
+
+int main(void) {
+    BOARD_Init();
+    LEDS_Init();
+
+    for (uint8_t i = 0; i < 256; i++) {
+        set_leds(i);
+        HAL_Delay(200);
+    }
+    while (TRUE);
+}
+#endif

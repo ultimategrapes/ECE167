@@ -50,3 +50,27 @@ uint8_t buttons_state(void) {
     state += HAL_GPIO_ReadPin (GPIOD, GPIO_PIN_2);
     return state;
 }
+
+//#define BUTTONS_TEST
+#ifdef BUTTONS_TEST // PUSH BUTTONS TEST HARNESS
+// SUCCESS - state of four push buttons should be properly printed to std_out (0 -> pressed, 1 -> released)
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <Board.h>
+#include <leds.h>
+#include <buttons.h>
+
+
+int main(void) {
+    BOARD_Init();
+    BUTTONS_Init();
+
+    uint8_t buttons = 0;
+    while(TRUE) {
+        buttons = buttons_state();
+        printf ("%d %d %d %d\r\n", (buttons >> 3) & 0x1, (buttons >> 2) & 0x1, (buttons >> 1) & 0x1, buttons & 0x1);
+        HAL_Delay(100);
+    }
+}
+#endif
