@@ -26,7 +26,7 @@
  *          }
  * 
  *          // external interrupt ISR for rising edge of pin PB5  
- *          void EXTI5_IRQHandler(void) {
+ *          void EXTI9_5_IRQHandler(void) {
  *              // EXTI line interrupt detected 
  *              if(__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_5) != RESET) {
  * 
