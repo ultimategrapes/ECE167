@@ -14,18 +14,19 @@
 
 ADC_HandleTypeDef hadc1;
 
-#define ADC_0 ADC_CHANNEL_1
-#define ADC_1 ADC_CHANNEL_10
-#define ADC_2 ADC_CHANNEL_11
-#define ADC_3 ADC_CHANNEL_12
-#define ADC_4 ADC_CHANNEL_13
-#define ADC_5 ADC_CHANNEL_0
+#define ADC_0 ADC_CHANNEL_0
+#define ADC_1 ADC_CHANNEL_1
+#define POT   ADC_CHANNEL_4   // onboard potentiometer
+#define ADC_2 ADC_CHANNEL_10
+#define ADC_3 ADC_CHANNEL_11
+#define ADC_4 ADC_CHANNEL_12
+#define ADC_5 ADC_CHANNEL_13
 
 /**
  * @function ADC_Init(void)
  * @param None
  * @return SUCCESS or ERROR
- * @brief Initializes the ADC subsystem with Interrupt
+ * @brief Initializes the ADC subsystem
  * @author Adam Korycki, 2023.09.16 */
 char ADC_Init(void);
 

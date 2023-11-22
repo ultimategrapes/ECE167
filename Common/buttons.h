@@ -7,6 +7,8 @@
 #ifndef BUTTONS_H
 #define BUTTONS_H
 
+#include <stdint.h>
+
 /**
  * @function BUTTONS_Init(void)
  * @param None

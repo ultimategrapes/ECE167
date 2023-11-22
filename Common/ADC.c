@@ -21,7 +21,6 @@
 #endif
 
 static uint8_t init_status = FALSE;
-static uint32_t ADC_RES = 0; // global var to record 12-bit ADC reading in interrupt handler
 
 /**
  * @function ADC_Init(void)
@@ -50,8 +49,8 @@ char ADC_Init(void) {
 			return ERROR;
 		}
 		
-		// by default, select channel 0
-		sConfig.Channel = ADC_0;
+		// by default, select onboard potentiometer
+		sConfig.Channel = POT;
 		sConfig.Rank = 1;
 		sConfig.SamplingTime = ADC_SAMPLETIME_3CYCLES;
 		if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK) {
@@ -69,13 +68,13 @@ char ADC_Init(void) {
  * @brief Disables the A/D subsystem and release the pins used
  * @author Adam Korycki, 2023.09.16 */
 void ADC_End(void){
-	HAL_ADC_Stop_IT(&hadc1);
+	HAL_ADC_Stop(&hadc1);
 	HAL_ADC_DeInit(&hadc1);
 }
 
 /**
  * @function ADC_Read(uint32_t channel)
- * @param channel - select ADC channel (ADC_0, ADC_1, ..., ADC_5)
+ * @param channel - select ADC channel (ADC_0, ADC_1, ..., ADC_5, POT)
  * @return 12-bit ADC reading
  * @brief selects ADC channel and returns 12-bit reading
  * @author Adam Korycki, 2023.09.16 */
@@ -87,15 +86,10 @@ uint32_t ADC_Read(uint32_t channel){
 	sConfig.SamplingTime = ADC_SAMPLETIME_3CYCLES;
 	HAL_ADC_ConfigChannel(&hadc1, &sConfig);
 	
-	// Start ADC Conversion, wait for interrupt and return value
-	HAL_ADC_Start_IT(&hadc1);
-	return ADC_RES;
-}
-
-// Interrupt callback function for ADC
-void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc) {
-	// Read & Update The ADC Result
-	ADC_RES = HAL_ADC_GetValue(&hadc1);
+	// Start ADC Conversion, wait for conversion and return value
+	HAL_ADC_Start(&hadc1);
+	HAL_ADC_PollForConversion(&hadc1, 1);
+	return HAL_ADC_GetValue(&hadc1);
 }
 
 //#define ADC_TEST
@@ -112,6 +106,7 @@ int main(void) {
 
 	if (ret != ERROR) {
 		while (TRUE) {
+			printf("POT   = %d\r\n", ADC_Read(POT));
 			printf("ADC_0 = %d\r\n", ADC_Read(ADC_0));
 			printf("ADC_1 = %d\r\n", ADC_Read(ADC_1));
 			printf("ADC_2 = %d\r\n", ADC_Read(ADC_2));

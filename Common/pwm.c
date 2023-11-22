@@ -23,6 +23,14 @@
 
 #define NUM_CHANNELS 6 // number of pwm possible channels
 
+// User-level PWM channels for inits/updating duty cycle etc...
+const PWM PWM_0 = {&htim1, TIM_CHANNEL_1, 0x1};
+const PWM PWM_1 = {&htim1, TIM_CHANNEL_2, 0x2};
+const PWM PWM_2 = {&htim1, TIM_CHANNEL_3, 0x4};
+const PWM PWM_3 = {&htim1, TIM_CHANNEL_4, 0x8};
+const PWM PWM_4 = {&htim4, TIM_CHANNEL_1, 0x10};
+const PWM PWM_5 = {&htim4, TIM_CHANNEL_3, 0x20};
+
 static unsigned int pwm_freq = 1000; // [1 khz] default frequency 
 static uint32_t duty_cycles[NUM_CHANNELS]; // to store the duty cycles of each channel
 static uint8_t init_status = FALSE;
@@ -105,7 +113,7 @@ char PWM_Init(void) {
  * @return SUCCESS OR ERROR
  * @brief  Adds new pin to the PWM system.
  * @author Adam Korycki, 2023.10.05 */
-char PWM_AddPin(struct PWM PWM_x) {
+char PWM_AddPin(PWM PWM_x) {
     if (init_status == FALSE) { // if pwm module has not been initialized
         printf("ERROR: PWM module has not yet been initialized!\r\n");
         return ERROR;
@@ -198,7 +206,7 @@ unsigned int PWM_GetFrequency(void) {
  * @return SUCCESS or ERROR
  * @remark Enables the pwm pin if not already enabled and sets the Duty Cycle for a Single Channel
  * @author Adam Korycki, 2023.10.05  */
-char PWM_SetDutyCycle(struct PWM PWM_x, unsigned int Duty) {
+char PWM_SetDutyCycle(PWM PWM_x, unsigned int Duty) {
     if (init_status == FALSE) { // if pwm module has not been initialized
         printf("ERROR: PWM module has not yet been initialized!\r\n");
         return ERROR;

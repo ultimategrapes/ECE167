@@ -19,17 +19,19 @@ TIM_HandleTypeDef htim1;
 TIM_HandleTypeDef htim4;
 
 // pwm channel struct with timer and channel attributes + bit mask for book keeping
-struct PWM {
+typedef struct PWM {
     TIM_HandleTypeDef* timer;
     unsigned int channel;
     unsigned char mask;
-}; // User-level PWM channels for inits/updating duty cycle etc...
-const struct PWM PWM_0 = {&htim1, TIM_CHANNEL_1, 0x1};
-const struct PWM PWM_1 = {&htim1, TIM_CHANNEL_2, 0x2};
-const struct PWM PWM_2 = {&htim1, TIM_CHANNEL_3, 0x4};
-const struct PWM PWM_3 = {&htim1, TIM_CHANNEL_4, 0x8};
-const struct PWM PWM_4 = {&htim4, TIM_CHANNEL_1, 0x10};
-const struct PWM PWM_5 = {&htim4, TIM_CHANNEL_3, 0x20};
+} PWM;  
+
+// user-level PWM channels
+extern const PWM PWM_0;
+extern const PWM PWM_1;
+extern const PWM PWM_2;
+extern const PWM PWM_3;
+extern const PWM PWM_4;
+extern const PWM PWM_5;
 
 /**
  * @Function PWM_Init(void)
@@ -57,29 +59,21 @@ char PWM_SetFrequency(unsigned int NewFrequency);
 unsigned int PWM_GetFrequency(void);
 
 /**
- * @Function PWM_AddPin(struct PWM PWM_x)
+ * @Function PWM_AddPin(PWM PWM_x)
  * @param PWM_x - PWM channel to enable and configure
  * @return SUCCESS OR ERROR
  * @brief  Adds new pin to the PWM system. If any pin is already active it errors
  * @author Adam Korycki, 2023.10.05 */
-char PWM_AddPin(struct PWM PWM_x);
+char PWM_AddPin(PWM PWM_x);
 
 /**
- * Function  PWM_SetDutyCycle
+ * Function  PWM_SetDutyCycle(PWM PWM_x, unsigned int Duty)
  * @param PWM_x - PWM channel to start and set duty cyle
  * @param Duty - duty cycle for the channel (0-100)
  * @return SUCCESS or ERROR
  * @remark Enables the pwm pin if not already enabled and sets the Duty Cycle for a Single Channel
  * @author Adam Korycki, 2023.10.05  */
-char PWM_SetDutyCycle(struct PWM PWM_x, unsigned int Duty);
-
-/**
- * Function  PWM_GetDutyCycle
- * @param Channels, use #defined PWM_PORTxxx
- * @return Duty cycle
- * @remark Gets the Duty Cycle for a Single Channel and returns error if that channel is not enabled
- * @author Adam Korycki, 2023.10.05  */
-unsigned int PWM_GetDutyCycle(char Channel);
+char PWM_SetDutyCycle(PWM PWM_x, unsigned int Duty);
 
 /**
  * Function: PWM_End
