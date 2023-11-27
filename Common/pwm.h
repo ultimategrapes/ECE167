@@ -76,6 +76,24 @@ char PWM_AddPin(PWM PWM_x);
 char PWM_SetDutyCycle(PWM PWM_x, unsigned int Duty);
 
 /**
+ * Function: PWM_Start
+ * @param PWM_x - PWM channel to start
+ * @return SUCCESS or ERROR
+ * @remark Starts pwm channel. Used to bring back up pwm channles after PWM_Stop()
+ *         Must call PWM_AddPin() or PWM_SetDutyCycle() before using this function.
+ * @author Adam Korycki, 2023.11.27  */
+char PWM_Start(PWM PWM_x);
+
+/**
+ * Function: PWM_Stop
+ * @param None
+ * @return SUCCESS or ERROR
+ * @remark Stops pwm channel. Use PWM_Start() to start channel again
+ *         Must call PWM_AddPin() or PWM_SetDutyCycle() before using this function.
+ * @author Adam Korycki, 2023.11.27  */
+char PWM_Stop(PWM PWM_x);
+
+/**
  * Function: PWM_End
  * @param None
  * @return SUCCESS or ERROR

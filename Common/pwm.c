@@ -250,6 +250,48 @@ char PWM_SetDutyCycle(PWM PWM_x, unsigned int Duty) {
 }
 
 /**
+ * Function: PWM_Start
+ * @param PWM_x - PWM channel to start
+ * @return SUCCESS or ERROR
+ * @remark Starts pwm channel. Used to bring back up pwm channles after PWM_Stop()
+ *         Must call PWM_AddPin() or PWM_SetDutyCycle() before using this function.
+ * @author Adam Korycki, 2023.11.27  */
+char PWM_Start(PWM PWM_x) {
+    if (init_status == FALSE) { // if pwm module has not been initialized
+        printf("ERROR: PWM module has not yet been initialized!\r\n");
+        return ERROR;
+    }
+    if ((pinsAdded & PWM_x.mask) == 0) { // if pin has not been added
+        printf("ERROR: PWM pin has not been added!\r\n");
+        return ERROR;
+    }
+    // start pwm channel
+    HAL_TIM_PWM_Start(PWM_x.timer, PWM_x.channel);
+    return SUCCESS;
+}
+
+/**
+ * Function: PWM_Stop
+ * @param None
+ * @return SUCCESS or ERROR
+ * @remark Stops pwm channel. Use PWM_Start() to start channel again
+ *         Must call PWM_AddPin() or PWM_SetDutyCycle() before using this function.
+ * @author Adam Korycki, 2023.11.27  */
+char PWM_Stop(PWM PWM_x) {
+    if (init_status == FALSE) { // if pwm module has not been initialized
+        printf("ERROR: PWM module has not yet been initialized!\r\n");
+        return ERROR;
+    }
+    if ((pinsAdded & PWM_x.mask) == 0) { // if pin has not been added
+        printf("ERROR: PWM pin has not been added!\r\n");
+        return ERROR;
+    }
+    // start pwm channel
+    HAL_TIM_PWM_Stop(PWM_x.timer, PWM_x.channel);
+    return SUCCESS;
+}
+
+/**
  * Function: PWM_End
  * @param None
  * @return SUCCESS or ERROR
