@@ -40,7 +40,7 @@ void ADC_End(void);
 
 /**
  * @function ADC_Read(uint32_t channel)
- * @param channel - select ADC channel (ADC_0, ADC_1, ..., ADC_5)
+ * @param channel - select ADC channel (ADC_0, ADC_1, ..., ADC_5, POT)
  * @return 12-bit ADC reading
  * @brief selects ADC channel and returns 12-bit reading
  * @author Adam Korycki, 2023.09.16 */
