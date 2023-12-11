@@ -27,7 +27,9 @@
  *          }
  * 
  *          void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
- *              // anything that needs to happen when pins PB4(ENC_A) or PB_5(ENC_B) chnage state
+ *              if (GPIO_Pin == ENC_A || GPIO_Pin == ENC_B) {
+ *                  // anything that needs to happen when pins PB4(ENC_A) or PB_5(ENC_B) chnage state
+ *              }
  *          }
  */
 
@@ -41,6 +43,9 @@
 #include <stdint.h>
 #include "stm32f4xx_hal.h"
 #include <stm32f4xx_hal_tim.h>
+
+#define ENC_A GPIO_PIN_4
+#define ENC_B GPIO_PIN_5
  
 /**
  * @function QEI_Init(void)
@@ -54,7 +59,7 @@ void QEI_Init(void);
 /**
  * @function QEI_GetPosition(void) 
  * @param none
- * @brief This function returns the current count of the Quadrature Encoder in ticks.      
+ * @brief This function returns the current position of the Quadrature Encoder in degrees.      
 */
 int QEI_GetPosition(void);
 
