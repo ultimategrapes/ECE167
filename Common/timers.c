@@ -121,7 +121,7 @@ int main(void) {
     uint32_t init_us = TIMERS_GetMicroSeconds();
     while(TRUE) {
         printf("ms: %011d\r\nus: %011d\r\n\r\n", TIMERS_GetMilliSeconds()-init_ms, TIMERS_GetMicroSeconds()-init_us);
-        HAL_Delay(100);
+        HAL_Delay(1);
     }
 }
 #endif

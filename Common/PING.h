@@ -8,7 +8,7 @@
  *          You will use GPIO pin PB8 (PWM_5) to toggle the 10 uS trigger pulse and GPIO pin PB5 (ENC_B) as an 
  *          external interrupt which is used to record the state of the echo pin (PB5). A timer-generated (TIM3)
  *          interrupt will be used to facillitate a state machine of your design. This interrupt is configured with 
- *          a 1:1 prescaler meaning it ticks at the frequency of the bus clock (84 Mhz). The period between interrupts
+ *          a 1:84 prescaler meaning it ticks at the frequency of the 1 Mhz. The period between interrupts
  *          is changed by modifying the ARR register. Please see the appendix on Timer interrupts. Lastly, you will 
  *          use the timers.h library to record timing information and calculate pulse durations.
  *
@@ -31,7 +31,7 @@
                 TIM_ClockConfigTypeDef sClockSourceConfig = {0};
                 TIM_MasterConfigTypeDef sMasterConfig = {0};
                 htim3.Instance = TIM3;
-                htim3.Init.Prescaler = 0; // divide by 1 prescaler = 84 Mhz tick
+                htim3.Init.Prescaler = 83; // divide by 1 prescaler (84-1) = 1 Mhz tick
                 htim3.Init.CounterMode = TIM_COUNTERMODE_UP;
                 htim3.Init.Period = 0xFFFF; // MUST CHANGE. number of clock cycles between interrupts
                 htim3.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
@@ -65,13 +65,12 @@
             }
 
  *          // external interrupt ISR for pin PB5 
- *          void EXTI5_IRQHandler(void) {
+ *          void EXTI9_5_IRQHandler(void) {
  *              // EXTI line interrupt detected 
  *              if(__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_5) != RESET) {
+ *                  __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_5); // clear interrupt flag
  * 
- *              // anything that needs to happen when PB5 (ENC_B) changes state
- * 
- *              __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_5); // clear interrupt flag
+ *                  // anything that needs to happen when PB5 (ENC_B) changes state
  *              }
  *          }
  * 

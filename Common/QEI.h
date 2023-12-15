@@ -4,10 +4,12 @@
  * @author  Adam Korycki
  * @date    November 9, 2023
  * @detail  This module uses the external interrupt module to interface to a quadrature encoder. 
- *          The peripheral is configured to generate interrupts on the falling edge of pins PB4
+ *          The peripheral is configured to generate interrupts on the rising and falling edges of pins PB4
  *          and PB5 (ENC_A and ENC_B on the IO shield).
  *
- *          To alleviate setup headaches the code for setting up the peripheral and the interrupt callback is below.
+ *          To alleviate setup headaches the code for setting up the peripheral and the interrupt ISR/IRQ is below.
+ *          QEI_IRQ() gets called when ENC_A (PB4) or ENC_B (PB5) change state. This is where you will write your 
+ *          state machine.
  *
  *          void QEI_Init(void) {
  *               //Configure GPIO pins : PB4 PB5 
@@ -26,10 +28,26 @@
  *               // the rest of the function goes here
  *          }
  * 
- *          void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
- *              if (GPIO_Pin == ENC_A || GPIO_Pin == ENC_B) {
- *                  // anything that needs to happen when pins PB4(ENC_A) or PB_5(ENC_B) chnage state
+ *          // external interrupt ISR for pin PB5 
+ *          void EXTI9_5_IRQHandler(void) {
+ *              // EXTI line interrupt detected 
+ *              if(__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_5) != RESET) {
+ *                  __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_5); // clear interrupt flag
+ *                  QEI_IRQ();
  *              }
+ *          }
+ * 
+ *          // external interrupt ISR for pin PB4
+ *          void EXTI4_IRQHandler(void) {
+ *              // EXTI line interrupt detected 
+ *              if(__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_4) != RESET) {
+ *                  __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_4); // clear interrupt flag
+ *                  QEI_IRQ();
+ *              }
+ *          }
+ * 
+ *          void QEI_IRQ() {
+ *              //state machine of your design
  *          }
  */
 
