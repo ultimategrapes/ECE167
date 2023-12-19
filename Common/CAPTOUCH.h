@@ -10,7 +10,7 @@
  * 
  *          To alleviate setup headaches the code for setting up the peripheral and the interrupt is below.
  * 
- *          char CAPTOUCH_Init(void) {
+ *          void CAPTOUCH_Init(void) {
  *               //Configure GPIO pin PB5 
  *               GPIO_InitTypeDef GPIO_InitStruct = {0};
  *               GPIO_InitStruct.Pin = GPIO_PIN_5;
@@ -29,10 +29,9 @@
  *          void EXTI9_5_IRQHandler(void) {
  *              // EXTI line interrupt detected 
  *              if(__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_5) != RESET) {
+ *                  __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_5); // clear interrupt flag
  * 
- *              // anything that needs to happen when PB5 (ENC_B) changes state
- * 
- *              __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_5); // clear interrupt flag
+ *                  // anything that needs to happen on rising edge of PB5 (ENC_B)
  *              }
  *          }
  *          
@@ -53,11 +52,11 @@
 /**
  * @function    CAPTOUCH_Init(void)
  * @brief       This function initializes the module for use. Initialization is 
- *              done by opening and configuring timer 2, opening and configuring the input capture
- *              peripheral, and setting up the interrupt.
- * @return      SUCCESS or ERROR (as defined in BOARD.h)
+ *              done by opening and configuring timer 2, opening and configuring the GPIO pin
+ *              and setting up the interrupt.
+ * @return      None
  */
-char CAPTOUCH_Init(void);
+void CAPTOUCH_Init(void);
 
 /**
  * @function    CAPTOUCH_IsTouched(void)
