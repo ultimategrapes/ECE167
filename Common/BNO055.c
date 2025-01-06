@@ -1,14 +1,14 @@
-/* 
- * File:   BNO055.c
- * Author: Aaron Hunter, Adam Korycki
- * Brief: 
- * Created on April 11, 2022 9:07 am
- * Modified on October 4, 2023
+/** 
+ * @file    BNO055.c
+ *
+ * Software module to communicate with the IMU over I2C.
+ * Provides access to each raw sensor axis along with raw temperature.
+ *
+ * @author  Aaron Hunter
+ * @author  Adam Korycki
+ * 
+ * @date    11 Apr 2022
  */
-
-/*******************************************************************************
- * #INCLUDES                                                                   *
- ******************************************************************************/
 
 #include <stdio.h>
 #include <I2C.h>
@@ -16,44 +16,28 @@
 #include <timers.h>
 #include <Board.h>
 
-/*******************************************************************************
- * PRIVATE #DEFINES                                                            *
- ******************************************************************************/
-/** BNO055 Address A: when ADR (COM3) pin is tied to ground (default) **/
-#define BNO055_ADDRESS_A (0x28)
-/** BNO055 Address B: when ADR (COM3) pin is tied to +3.3V **/
-#define BNO055_ADDRESS_B (0x29)
-/** BNO055 ID **/
-#define BNO055_ID (0xA0)
-/*Page numbers*/
-#define BNO055_PAGE0 0
-#define BNO055_PAGE1 1
-/** Sensor configuration values: 
- * ACC_PWR_Mode <2:0> ACC_BW <2:0> ACC_Range <1:0>
- * 64Hz [GYR_Config_0]: xx110xxxb | 250 dps [GYR_Config_0]: xxxxx011b**/
-#define ACC_CONFIG_PARAMS (0x18) //+/-2g, 62.5 Hz BW
-#define GYRO_CONFIG_PARAMS_0 (0x33)
-#define UNITS_PARAM (0x01)
 
-// Boolean defines for TRUE, FALSE, SUCCESS and ERROR
+/*  MODULE-LEVEL DEFINITIONS, MACROS    */
+// Boolean defines for TRUE, FALSE, SUCCESS and ERROR.
 #ifndef FALSE
 #define FALSE ((int8_t) 0)
+#endif  /*  FALSE   */
+#ifndef TRUE
 #define TRUE ((int8_t) 1)
-#endif
+#endif  /*  TRUE    */
 #ifndef ERROR
 #define ERROR ((int8_t) -1)
+#endif  /*  ERROR   */
+#ifndef SUCCESS
 #define SUCCESS ((int8_t) 1)
-#endif
+#endif  /*  SUCCESS */
 
-
-/*******************************************************************************
- * PRIVATE TYPEDEFS                                                            *
- ******************************************************************************/
-
-/*Register address copied from Adafruit Github
- * https://github.com/adafruit/Adafruit_BNO055/blob/master/Adafruit_BNO055.h    *
+/**
+ * Register address copied from Adafruit Github
+ * https://github.com/adafruit/Adafruit_BNO055/blob/master/Adafruit_BNO055.h
  */
-static enum {
+static enum
+{
     /* PAGE0 REGISTER DEFINITION START*/
     BNO055_CHIP_ID_ADDR = 0x00,
     BNO055_ACCEL_REV_ID_ADDR = 0x01,
@@ -201,7 +185,8 @@ static enum {
     MAG_RADIUS_MSB_ADDR = 0X6A
 } BNO055_P0_REGISTERS;
 
-static enum {
+static enum
+{
     /* PAGE1 REGISTER DEFINITION START*/
     /*sensor configurations*/
     BNO055_ACC_CONFIG = 0x08,
@@ -230,14 +215,16 @@ static enum {
 } BNO055_P1_REGISTERS;
 
 /** BNO055 power settings */
-static enum {
+static enum
+{
     POWER_MODE_NORMAL = 0X00,
     POWER_MODE_LOWPOWER = 0X01,
     POWER_MODE_SUSPEND = 0X02
 } BNO055_powermode;
 
 /** Operation mode settings **/
-static enum {
+static enum
+{
     OPERATION_MODE_CONFIG = 0X00,
     OPERATION_MODE_ACCONLY = 0X01,
     OPERATION_MODE_MAGONLY = 0X02,
@@ -253,208 +240,283 @@ static enum {
     OPERATION_MODE_NDOF = 0X0C
 } BNO055_opmode;
 
-/*******************************************************************************
- * PRIVATE FUNCTIONS PROTOTYPES                                                 *
- ******************************************************************************/
-void DelayMicros(uint32_t microsec);
-/*******************************************************************************
- * PUBLIC FUNCTION IMPLEMENTATIONS                                             *
- ******************************************************************************/
 
-/**
- * @Function BNO055_Init(void)
- * @return ERROR or SUCCESS
- * @param None
- * @brief  Initializes the BNO055 for usage. Sensors will be at Accel: 2g,Gyro:  250dps
- * @author Aaron Hunter, Adam Korycki */
-int8_t BNO055_Init(void) {
-    BOARD_Init(); // init board and printf functionality
-    TIMER_Init(); // init timer module for delay functions
-    if (I2C_Init() != SUCCESS) {
+/*  PROTOTYPES  */
+void DelayMicros(uint32_t microsec);
+
+
+/*  FUNCTIONS   */
+/** BNO055_Init()
+ *
+ * Initializes the BNO055 for usage.
+ * Sensors will be at:
+ *  + Accel: 2g
+ *  + Gyro: 250dps
+ *
+ * @return  (int8_t)    [SUCCESS, ERROR]
+ */
+int8_t BNO055_Init(void)
+{
+    BOARD_Init(); // Initialize board and printf functionality.
+    TIMER_Init(); // Initialize timer module for delay functions.
+    if (I2C_Init() != SUCCESS)
+    {
         printf("I2C initialization error\r\n");
         return ERROR;
     }
 
     unsigned char byteReturn;
-    DelayMicros(1000000); // delaying to ensure that successive programs do not glitch the sensor
+    // Delaying to ensure that successive programs do not glitch the sensor.
+    DelayMicros(1000000); 
 
-    /* Read chip ID to verify sensor connection */
+    // Read chip ID to verify sensor connection.
     byteReturn = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_CHIP_ID_ADDR);
-    if (byteReturn != BNO055_ID) {
+    if (byteReturn != BNO055_ID)
+    {
         return ERROR;
     }
 
-    ////////
-    /* default state is in CONFIG_MODE. This is the only mode in which all the 
+    /**
+     * Default state is in CONFIG_MODE. This is the only mode in which all the 
      * writable register map entries can be changed. (Exceptions from this rule
-     *  are the interrupt registers (INT and INT_MSK) and the operation mode
-     *  register (OPR_MODE), which can be modified in any operation mode.)*/
-    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_OPR_MODE_ADDR, OPERATION_MODE_CONFIG);
-    DelayMicros(25000); // delay between changing op modes > 19 msec
-    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PWR_MODE_ADDR, POWER_MODE_NORMAL);
-    /*set the register page to page 1*/
-    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR, BNO055_PAGE1);
-    /* Config gyro for 250 dps */
-    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_GYR_CONFIG_0, GYRO_CONFIG_PARAMS_0);
-    /* Config accelerometer to +/- 2g */
-    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_ACC_CONFIG, ACC_CONFIG_PARAMS);
-    /*set the register page to page 0*/
-    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR, BNO055_PAGE0);
-    /*set units*/
+     * are the interrupt registers (INT and INT_MSK) and the operation mode
+     * register (OPR_MODE), which can be modified in any operation mode.)
+     */
+    byteReturn = I2C_WriteReg(
+        BNO055_ADDRESS_A,
+        BNO055_OPR_MODE_ADDR,
+        OPERATION_MODE_CONFIG
+    );
+    // Delay between changing op modes > 19 msec.
+    DelayMicros(25000);
+    byteReturn = I2C_WriteReg(
+        BNO055_ADDRESS_A,
+        BNO055_PWR_MODE_ADDR,
+        POWER_MODE_NORMAL
+    );
+    // Set the register page to page 1.
+    byteReturn = I2C_WriteReg(
+        BNO055_ADDRESS_A,
+        BNO055_PAGE_ID_ADDR,
+        BNO055_PAGE1
+    );
+    // Config gyro for 250 dps.
+    byteReturn = I2C_WriteReg(
+        BNO055_ADDRESS_A,
+        BNO055_GYR_CONFIG_0,
+        GYRO_CONFIG_PARAMS_0
+    );
+    // Config accelerometer to +/- 2g.
+    byteReturn = I2C_WriteReg(
+        BNO055_ADDRESS_A,
+        BNO055_ACC_CONFIG,
+        ACC_CONFIG_PARAMS
+    );
+    // Set the register page to page 0.
+    byteReturn = I2C_WriteReg(
+        BNO055_ADDRESS_A,
+        BNO055_PAGE_ID_ADDR,
+        BNO055_PAGE0
+    );
+    // Set units.
     DelayMicros(20000);
-    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_UNIT_SEL_ADDR, UNITS_PARAM);
-    /* Set operation mode to AMG */
-    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_OPR_MODE_ADDR, OPERATION_MODE_AMG);
+    byteReturn = I2C_WriteReg(
+        BNO055_ADDRESS_A,
+        BNO055_UNIT_SEL_ADDR,
+        UNITS_PARAM
+    );
+    // Set operation mode to AMG.
+    byteReturn = I2C_WriteReg(
+        BNO055_ADDRESS_A,
+        BNO055_OPR_MODE_ADDR,
+        OPERATION_MODE_AMG
+    );
     DelayMicros(30000);
     return byteReturn;
-    
+
 }
 
-/**
- * @Function BNO055_Read*()
- * @param None
- * @return Returns raw sensor reading
- * @brief reads sensor axis as given by name
- * @author Aaron Hunter*/
-int BNO055_ReadAccelX() {
+/** BNO055_ReadAccelX()
+ *
+ * Reads sensor axis as given by name.
+ *
+ * @return	(int)	Returns raw sensor reading as an int.
+ */
+int BNO055_ReadAccelX(void)
+{
     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_ACCEL_DATA_X_LSB_ADDR, 0));
 }
 
-/**
- * @Function BNO055_Read*()
- * @param None
- * @return Returns raw sensor reading
- * @brief reads sensor axis as given by name
- * @author Aaron Hunter*/
-int BNO055_ReadAccelY() {
+/** BNO055_ReadAccelY()
+ *
+ * Reads sensor axis as given by name.
+ *
+ * @return	(int)	Returns raw sensor reading as an int.
+ */
+int BNO055_ReadAccelY(void)
+{
     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_ACCEL_DATA_Y_LSB_ADDR, 0));
 }
 
 /**
- * @Function BNO055_Read*()
- * @param None
- * @return Returns raw sensor reading
- * @brief reads sensor axis as given by name
- * @author Aaron Hunter*/
-int BNO055_ReadAccelZ() {
+ * BNO055_ReadAccelZ()
+ *
+ * Reads sensor axis as given by name.
+ *
+ * @return	(int)	Returns raw sensor reading as an int.
+ */
+int BNO055_ReadAccelZ(void)
+{
     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_ACCEL_DATA_Z_LSB_ADDR, 0));
 }
 
-/**
- * @Function BNO055_Read*()
- * @param None
- * @return Returns raw sensor reading
- * @brief reads sensor axis as given by name
- * @author Aaron Hunter*/
-int BNO055_ReadGyroX() {
+/** BNO055_ReadGyroX()
+ *
+ * Reads sensor axis as given by name.
+ *
+ * @return	(int)	Returns raw sensor reading as an int.
+ */
+int BNO055_ReadGyroX(void)
+{
     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_GYRO_DATA_X_LSB_ADDR, 0));
 }
 
-/**
- * @Function BNO055_Read*()
- * @param None
- * @return Returns raw sensor reading
- * @brief reads sensor axis as given by name
- * @author Aaron Hunter*/
-int BNO055_ReadGyroY() {
+/** BNO055_ReadGyroY()
+ *
+ * Reads sensor axis as given by name.
+ *
+ * @return	(int)	Returns raw sensor reading as an int.
+ */
+int BNO055_ReadGyroY(void)
+{
     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_GYRO_DATA_Y_LSB_ADDR, 0));
 }
 
-/**
- * @Function BNO055_Read*()
- * @param None
- * @return Returns raw sensor reading
- * @brief reads sensor axis as given by name
- * @author Aaron Hunter*/
-int BNO055_ReadGyroZ() {
+/** BNO055_ReadGyroZ()
+ *
+ * @return	(int)	Returns raw sensor reading as an int.
+ * Reads sensor axis as given by name.
+ */
+int BNO055_ReadGyroZ(void)
+{
     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_GYRO_DATA_Z_LSB_ADDR, 0));
 }
 
-/**
- * @Function BNO055_Read*()
- * @param None
- * @return Returns raw sensor reading
- * @brief reads sensor axis as given by name
- * @author Aaron Hunter*/
-int BNO055_ReadMagX() {
+/** BNO055_ReadMagX()
+ *
+ * Reads sensor axis as given by name.
+ *
+ * @return  (int)   Returns raw sensor reading as an int.
+ */
+int BNO055_ReadMagX(void)
+{
     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_MAG_DATA_X_LSB_ADDR, 0));
 }
 
-/**
- * @Function BNO055_Read*()
- * @param None
- * @return Returns raw sensor reading
- * @brief reads sensor axis as given by name
- * @author Aaron Hunter*/
-int BNO055_ReadMagY() {
+/** BNO055_ReadMagY()
+ *
+ * Reads sensor axis as given by name.
+ *
+ * @return  (int)   Returns raw sensor reading as an int.
+ */
+int BNO055_ReadMagY(void)
+{
     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_MAG_DATA_Y_LSB_ADDR, 0));
 }
 
-/**
- * @Function BNO055_Read*()
- * @param None
- * @return Returns raw sensor reading
- * @brief reads sensor axis as given by name
- * @author Aaron Hunter*/
-int BNO055_ReadMagZ() {
+/** BNO055_ReadMagZ()
+ *
+ * Reads sensor axis as given by name
+ *
+ * @return	(int)	Returns raw sensor reading as an int.
+ */
+int BNO055_ReadMagZ(void)
+{
     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_MAG_DATA_Z_LSB_ADDR, 0));
 }
 
-/**
- * @Function BNO055_Read*()
- * @param None
- * @return Returns raw sensor reading
- * @brief reads sensor axis as given by name
- * @author Aaron Hunter*/
-int BNO055_ReadTemp() {
+/** BNO055_ReadTemp()
+ *
+ * @brief Reads sensor axis as given by name.
+ *
+ * @return  (int)   Returns raw sensor reading as an int.
+ */
+int BNO055_ReadTemp(void)
+{
     return (I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_TEMP_ADDR));
 }
 
-/*******************************************************************************
- * PRIVATE FUNCTION IMPLEMENTATIONS                                            *
- ******************************************************************************/
 
-void DelayMicros(uint32_t microsec) {
+/*  PRIVATE FUNCTIONS   */
+void DelayMicros(uint32_t microsec)
+{
     uint32_t curr_us = TIMERS_GetMicroSeconds();
     while ((TIMERS_GetMicroSeconds() - curr_us) < microsec);
 }
 
-// BNO055 TEST HARNESS
+
+/** BNO055_TEST
+ * 
+ * Uncomment the below "#define" to run the BNO055_TEST.
+ *
+ * SUCCESS - Printed analog values for each channel are correct.
+ */
 //#define BNO055_TEST
 #ifdef BNO055_TEST
-#define TEST_HARNESS
+#define BNO055_TEST
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <Board.h>
 #include <BNO055.h>
 
-int main(void) {
+int main(void)
+{
     char initResult = BNO055_Init();
-    
-    if (initResult != TRUE) {
+
+    if (initResult != TRUE)
+    {
         printf("Initialization of IMU failed, stopping here\r\n");
     } else {
         printf("Initialization succeeded\r\n");
-        while (TRUE) {
-            printf("Gyro: (%+06d, %+06d, %+06d)   ", BNO055_ReadGyroX(), BNO055_ReadGyroY(), BNO055_ReadGyroZ());
-            printf("Accel: (%+06d, %+06d, %+06d)   ", BNO055_ReadAccelX(), BNO055_ReadAccelY(), BNO055_ReadAccelZ());
-            printf("Mag: (%+06d, %+06d, %+06d)   ", BNO055_ReadMagX(), BNO055_ReadMagY(), BNO055_ReadMagZ());
+        while (TRUE)
+        {
+            printf(
+                    "Gyro: (%+06d, %+06d, %+06d)   ",
+                    BNO055_ReadGyroX(),
+                    BNO055_ReadGyroY(),
+                    BNO055_ReadGyroZ()
+            );
+            printf(
+                "Accel: (%+06d, %+06d, %+06d)   ",
+                BNO055_ReadAccelX(),
+                BNO055_ReadAccelY(),
+                BNO055_ReadAccelZ()
+            );
+            printf(
+                "Mag: (%+06d, %+06d, %+06d)   ",
+                BNO055_ReadMagX(),
+                BNO055_ReadMagY(),
+                BNO055_ReadMagZ()
+            );
             printf("Temp: %+06d", BNO055_ReadTemp());
             printf("\r\n");
             DelayMicros(100000);
             //HAL_Delay(100);
         }
     }
-    
-   /*
-    unsigned char byteReturn = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_OPR_MODE_ADDR);
+
+    /*
+    unsigned char byteReturn = I2C_ReadRegister(
+        BNO055_ADDRESS_A,
+        BNO055_OPR_MODE_ADDR
+    );
     printf("BNO055 op-mode = 0x%x\r\n", byteReturn);
     byteReturn = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_CHIP_ID_ADDR);
     printf("BNO055 chip ID = 0x%x\r\n", byteReturn);
     */
     while (TRUE);
-    
 }
 
-#endif
+
+#endif  /*  BNO055_TEST */

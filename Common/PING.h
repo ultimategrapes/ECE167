@@ -77,10 +77,9 @@
  *          // TIM3 ISR
  *          void TIM3_IRQHandler(void) {
  *              if (__HAL_TIM_GET_IT_SOURCE(&htim3, TIM_IT_UPDATE) != RESET) {
+ *                  __HAL_TIM_CLEAR_IT(&htim3, TIM_IT_UPDATE); // clear interrupt flag
  * 
  *                  // state machine of your design
- * 
- *                  __HAL_TIM_CLEAR_IT(&htim3, TIM_IT_UPDATE); // clear interrupt flag
  *              }
  *          }
  *          

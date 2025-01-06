@@ -1,12 +1,31 @@
+/**
+ * @file    Ascii.h
+ *
+ * @author  Autonomous Systems Lab
+ * @author  HARE Lab
+ * @author  jLab
+ *
+ * @date    4 Jan 2025
+ */
 #ifndef ASCII_H
 #define ASCII_H
 
 #include <stdint.h>
 
+/*  MODULE-LEVEL DEFINITIONS, MACROS    */
 // Specify the height and width of the characters defined in this library.
 #define ASCII_FONT_HEIGHT 8
 #define ASCII_FONT_WIDTH  6
 
+// Special codes.
+#define OVEN_TOP_ON         "\x01"
+#define OVEN_TOP_OFF        "\x02"
+#define OVEN_BOTTOM_ON      "\x03"
+#define OVEN_BOTTOM_OFF     "\x04"
+#define DEGREE_SYMBOL       "\xF8"
+
+
+/*  PROTOTYPES  */
 /**
  * Pack a font for most of the standard ASCII characters into a byte array. Each character is stored
  * as ASCII_FONT_WIDTH number of bytes which each byte corresponding to a vertical line of 8 pixels
@@ -23,4 +42,5 @@
  */
 extern const uint8_t ascii[256][ASCII_FONT_WIDTH];
 
-#endif // ASCII_H
+
+#endif /*   ASCII_H */

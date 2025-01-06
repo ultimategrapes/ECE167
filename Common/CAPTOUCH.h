@@ -1,14 +1,19 @@
 /**
  * @file    CAPTOUCH.h
- * @brief   Capacitive touch sensing module
+ *
+ * Capacitive touch sensing module
+ *
  * @author  Adam Korycki
- * @date    November 13, 2023
- * @detail  This module uses the external interrupt peripheral to detect touch inputs.
- *          The peripheral is configured to generate an interrupt every rising edge 
- *          of pin PB5 (ENC_B) which means that the difference of two interrupts gives 
- *          you the period of the signal. Use the timers.h library for timing operations.
+ * @date    13 Nov 2023
+ *
+ * @detail  This module uses the external interrupt peripheral to detect touch
+ *          inputs. The peripheral is configured to generate an interrupt every
+ *          rising edge of pin PB5 (ENC_B) which means that the difference of
+ *          two interrupts gives you the period of the signal. Use the timers.h
+ *          library for timing operations.
  * 
- *          To alleviate setup headaches the code for setting up the peripheral and the interrupt is below.
+ *          To alleviate setup headaches the code for setting up the peripheral
+ *          and the interrupt is below.
  * 
  *          void CAPTOUCH_Init(void) {
  *               //Configure GPIO pin PB5 
@@ -29,9 +34,11 @@
  *          void EXTI9_5_IRQHandler(void) {
  *              // EXTI line interrupt detected 
  *              if(__HAL_GPIO_EXTI_GET_IT(GPIO_PIN_5) != RESET) {
- *                  __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_5); // clear interrupt flag
+ *                  // Clear interrupt flag.
+ *                  __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_5);
  * 
- *                  // anything that needs to happen on rising edge of PB5 (ENC_B)
+ *                  // Anything that needs to happen on rising edge of PB5
+ *                  // (ENC_B).
  *              }
  *          }
  *          
@@ -40,31 +47,31 @@
 #ifndef CAPTOUCH_H
 #define CAPTOUCH_H
 
-/*******************************************************************************
- * INCLUDES                                                                    *
- ******************************************************************************/
 #include <Board.h>
 #include <timers.h>
 #include <stdint.h>
 #include "stm32f4xx_hal.h"
 #include <stm32f4xx_hal_tim.h>
 
-/**
- * @function    CAPTOUCH_Init(void)
- * @brief       This function initializes the module for use. Initialization is 
- *              done by opening and configuring timer 2, opening and configuring the GPIO pin
- *              and setting up the interrupt.
- * @return      None
+
+/*  PROTOTYPES  */
+/** CAPTOUCH_Init()
+ *
+ * This function initializes the module for use. Initialization is done by
+ * opening and configuring timer 2, opening and configuring the GPIO pin and
+ * setting up the interrupt.
  */
 void CAPTOUCH_Init(void);
 
-/**
- * @function    CAPTOUCH_IsTouched(void)
- * @brief       Returns TRUE if finger is detected. Averaging of previous measurements 
- *              may occur within this function, however you are NOT allowed to do any I/O
- *              inside this function.
- * @return      TRUE or FALSE
+/** CAPTOUCH_IsTouched(void)
+ *
+ * Returns TRUE if finger is detected. Averaging of previous measurements may
+ * occur within this function, however you are NOT allowed to do any I/O inside
+ * this function.
+ *
+ * @return  (char)    [TRUE, FALSE]
  */
 char CAPTOUCH_IsTouched(void);
+
 
 #endif  /* CAPTOUCH_H */
