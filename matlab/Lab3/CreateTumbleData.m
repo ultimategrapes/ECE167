@@ -6,13 +6,23 @@ function [Anoise,Hnoise,Adist,Bdist] = CreateTumbleData(npts)
 %
 % This is based on the sensor output of 16-bits, where the sensors are set
 % to 2g for accel, and 16-bits on Mags. 
+%
+% Updated: 1/27/2024 - evetha@ucsc.edu - Fixed to BNO055 specs
 
 DistScale = 0.2;                    % distortion scaling of sensor (in %)
-BiasScale = 0.5;                    % bias offset of sensor (in %)
 NoiseScale = 0.05;                  % noise scaling (in %)
 Xcouple = 1/5;                      % cross coupling distortion relative
-AscaleFactor = 0.5*(2^15-1);        % conversion of g's to bits
-HscaleFactor = 1/0.15;              % uT/bits
+
+% From BNO055 datasheet
+% Specs are not used because they don't seem to output the right values
+% AccRange = 8;                         % Accelerometer range assuming 8g
+% AccResolution = 14;                   % Accelerometer resolution 
+% MagResolution = [13, 13, 15];         % Magnetometer resolution 
+% MagFieldRange = [1300, 1300, 2500];   % Magnetometer range in uT
+
+% Hardcoded to LSB -> Value
+AscaleFactor = 1000;
+HscaleFactor = 1/16;
 
 He = [22770;5329;41510.2]/1000;     % Earth's magnetic field in uT (NED)
 Ge = [0;0;1];                       % Earth's gravitational field in g (NED)
@@ -36,8 +46,8 @@ end
 Anoise = (Adist*A')' + norm(Ge)*ones(size(A))*Bdist + NoiA;
 Hnoise = (Adist*H')' + norm(He)*ones(size(A))*Bdist + NoiH;
 
-Anoise = floor(AscaleFactor*Anoise);
-Hnoise = floor(HscaleFactor*Hnoise);
+Anoise = floor(Anoise * AscaleFactor);
+Hnoise = floor(Hnoise / HscaleFactor);
 
 % figure(gcf), clf
 % sphere(50),hold on
@@ -47,5 +57,4 @@ Hnoise = floor(HscaleFactor*Hnoise);
 % plot3(Hnoise(:,1),Hnoise(:,2),Hnoise(:,3),'b.');
 % axis('equal');
 
-
-
+end
