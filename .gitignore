@@ -36,6 +36,8 @@ a.out
 *.bash
 *.xml
 
+# Testing
+archived
 
 # Other
 *.DS_Store
