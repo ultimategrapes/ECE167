@@ -1,3 +1,5 @@
+#ifndef BOARD_H
+#define	BOARD_H
 /**
  * @file    BOARD.h
  * 
@@ -9,11 +11,11 @@
  *
  * @date    18 Dec 2024
  */
-#ifndef BOARD_H
-#define	BOARD_H
 
 #include <stdint.h>
+#ifdef STM32F4
 #include "stm32f4xx_hal.h"
+#endif  /*  STM32F4 */
 
 
 /*  MODULE-LEVEL DEFINITIONS, MACROS    */
@@ -31,19 +33,31 @@
 #define SUCCESS ((int8_t) 1)
 #endif  /*  SUCCESS */
 
+// Helper macro definitions.
+#ifdef STM32F4
+#define SW1_STATE() HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_6)
+#define SW2_STATE() HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_7)
+#define SWITCH_STATES() (((SW1_STATE() << 1) + SW2_STATE()) & 0x03)
+#endif  /*  STM32F4 */
+
 // Define standard error codes.
 enum {
   SIZE_ERROR = -1,
   STANDARD_ERROR
 };
 
-// Defined here for legacy support. <-- TODO: Check if these are used.
-#define B1_Pin GPIO_PIN_13 // onboard blue push button
-#define B1_GPIO_Port GPIOC
-#define USART_TX_Pin GPIO_PIN_2 // USB-UART (USART2)
-#define USART_TX_GPIO_Port GPIOA
-#define USART_RX_Pin GPIO_PIN_3
-#define USART_RX_GPIO_Port GPIOA
+#ifdef STM32F4
+UART_HandleTypeDef huart2;
+DMA_HandleTypeDef hdma_usart2_rx;
+#ifndef UART_RX_CIRCULAR_BUFFER_SIZE
+#define UART_RX_CIRCULAR_BUFFER_SIZE 1000
+#endif
+#if defined(UART_RX_CIRCULAR_BUFFER_SIZE) && (UART_RX_CIRCULAR_BUFFER_SIZE > (0xFFFF))
+#error UART_RX_CIRCULAR_BUFFER_SIZE may not exceed the DMA NDTR register 16-bit maximum value of 65535 (0xFFFF).
+#endif
+#define GETCHAR_LOOPBACK_ENABLE
+// #define GETCHAR_ERASE_LAST_READ_BYTE_ENABLE
+#endif
 
 
 /*  PROTOTYPES  */
@@ -52,27 +66,22 @@ enum {
  * 1. Initialize the HAL framework.
  * 2. Configure the clocks and pins used by our Nucleo kit's setup for serial
  * communications, onboard LED statuses, and resetting with the Big Blue Button.
- * 3. Initialize LEDs.
  *
- * @return  (int8_t)    [SUCCESS, ERROR]
  */
-int8_t BOARD_Init(void);
+extern int8_t BOARD_Init(void);
 
 /** BOARD_End()
  *
  * Shuts down all peripherals; turns all pins into input.
  *
- * @return  initStatus  (int8_t)    [TRUE, FALSE]
- *
- * @todo    Set all ports to be digital inputs.
+ * @return  [SUCCESS, ERROR]  (int8_t)
  */
-int8_t BOARD_End(void);
+extern int8_t BOARD_End(void);
 
-/** Error_Handler()
+/** ErrorHandler()
  * 
  * Enter a state of blinking the status LED on-board the Nucleo, indefinitely.
  */
-void Error_Handler(void);
+extern void ErrorHandler(void);
 
-
-#endif  /*  BOARD_H */
+#endif	/* BOARD_H */

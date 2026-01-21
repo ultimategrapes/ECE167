@@ -1,15 +1,6 @@
-/**
- * @file    Ascii.c
- *
- * @author  Autonomous Systems Lab
- * @author  HARE Lab
- * @author  jLab
- *
- * @date    4 Jan 2025
- */
 #include "Ascii.h"
 
-/**
+/*
  * This file defines a bitmap font corresponding to the standard ASCII character
  * set (0-7F).
  */

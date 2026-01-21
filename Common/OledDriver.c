@@ -11,10 +11,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include <Board.h>
-#include <I2C.h>
-#include <OledDriver.h>
-#include <timers.h>
+#include "BOARD.h"
+#include "I2c.h"
+#include "OledDriver.h"
+#include "Timers.h"
 
 #define OLED_ADDRESS 0x3C // I2C address for Oled device
 
@@ -60,7 +60,8 @@ typedef enum {
  * It isn't possible to read back from the OLED display device,
  * so display data is rendered into this off-screen buffer and then
  * copied to the display.
- * @note Any time this is updated, An `OledDriverUpdateDisplay()` call must be performed.
+ * @note  Any time this is updated, An `OledDriverUpdateDisplay()` call must be
+ *        performed.
  */
 uint8_t rgbOledBmp[OLED_DRIVER_BUFFER_SIZE];
 
@@ -74,7 +75,7 @@ void DelayMs(uint32_t ms);
 void OledHostInit(void)
 {
     BOARD_Init(); // init board and printf functionality
-    TIMER_Init(); // init timer module for delay functions
+    Timers_Init(); // init timer module for delay functions
     I2C_Init();   // init I2C module
 }
 
@@ -98,15 +99,18 @@ void OledDriverInitDisplay(void)
 
     // Set sequential COM configuration with non-interleaved memory.
     I2C_WriteReg(OLED_ADDRESS, COMMAND, OLED_COMMAND_SET_COM_PINS_CONFIG);
-    I2C_WriteReg(OLED_ADDRESS, COMMAND, OLED_SETTING_SEQUENTIAL_COM_NON_INTERLEAVED);
+    I2C_WriteReg(
+      OLED_ADDRESS, COMMAND, OLED_SETTING_SEQUENTIAL_COM_NON_INTERLEAVED
+    );
 
     // And turn on the display.
     I2C_WriteReg(OLED_ADDRESS, COMMAND, OLED_COMMAND_DISPLAY_ON);
 }
 
 /**
- * Set the LCD to display pixel values as the opposite of how they are actually stored in NVRAM. So
- * pixels set to black (0) will display as white, and pixels set to white (1) will display as black.
+ * Set the LCD to display pixel values as the opposite of how they are actually
+ * stored in NVRAM. So pixels set to black (0) will display as white, and pixels
+ * set to white (1) will display as black.
  */
 void OledDriverSetDisplayInverted(void)
 {
@@ -115,8 +119,9 @@ void OledDriverSetDisplayInverted(void)
 }
 
 /**
- * Set the LCD to display pixel values normally, where a 1 indicates white and a 0 indicates black.
- * This is the default operating mode of the LCD and the mode it starts up in.
+ * Set the LCD to display pixel values normally, where a 1 indicates white and a
+ * 0 indicates black. This is the default operating mode of the LCD and the mode
+ * it starts up in.
  */
 void OledDriverSetDisplayNormal(void)
 {
@@ -146,8 +151,12 @@ void OledDriverUpdateDisplay(void)
         I2C_WriteReg(OLED_ADDRESS, COMMAND, page);
 
         // Set the starting column back to the origin.
-        I2C_WriteReg(OLED_ADDRESS, COMMAND, OLED_COMMAND_SET_DISPLAY_LOWER_COLUMN_0);
-        I2C_WriteReg(OLED_ADDRESS, COMMAND, OLED_COMMAND_SET_DISPLAY_UPPER_COLUMN_0);
+        I2C_WriteReg(
+          OLED_ADDRESS, COMMAND, OLED_COMMAND_SET_DISPLAY_LOWER_COLUMN_0
+        );
+        I2C_WriteReg(
+          OLED_ADDRESS, COMMAND, OLED_COMMAND_SET_DISPLAY_UPPER_COLUMN_0
+        );
 
         // Write this entire column to the OLED.
         for (int i = 0; i < OLED_DRIVER_PIXEL_COLUMNS; i++) {
@@ -162,6 +171,6 @@ void OledDriverUpdateDisplay(void)
  * @param ms The number of milliseconds to block for.
  */
 void DelayMs(uint32_t ms) {
-    uint32_t curr_ms = TIMERS_GetMilliSeconds();
-    while ((TIMERS_GetMilliSeconds() - curr_ms) < ms);
+    uint32_t curr_ms = Timers_GetMilliSeconds();
+    while ((Timers_GetMilliSeconds() - curr_ms) < ms);
 }

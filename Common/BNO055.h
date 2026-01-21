@@ -4,10 +4,11 @@
  * Software module to communicate with the IMU over I2C.
  * Provides access to each raw sensor axis along with raw temperature.
  *
+ * @author  jLab
  * @author  Aaron Hunter
  * @author  Adam Korycki
  * 
- * @date    11 Apr 2022
+ * @date    5 Jan 2026
  */
 
 #ifndef BNO055_H

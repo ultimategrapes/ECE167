@@ -1,8 +1,14 @@
-/* 
+/** 
  * @file    QEI.h
- * @brief   Quadrature Encoder sensing module
+ *
+ * Quadrature Encoder sensing module
+ *
+ * @author  jLab
  * @author  Adam Korycki
+ *
  * @date    November 9, 2023
+ * @version 1.0.0
+ *
  * @detail  This module uses the external interrupt module to interface to a quadrature encoder. 
  *          The peripheral is configured to generate interrupts on the rising and falling edges of pins PB4
  *          and PB5 (ENC_A and ENC_B on the IO shield).
@@ -57,7 +63,7 @@
 /*******************************************************************************
  * INCLUDES                                                                    *
  ******************************************************************************/
-#include <Board.h>
+#include <BOARD.h>
 #include <stdint.h>
 #include "stm32f4xx_hal.h"
 #include <stm32f4xx_hal_tim.h>

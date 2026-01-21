@@ -3,8 +3,11 @@
  *
  * Capacitive touch sensing module
  *
+ * @author  jLab
  * @author  Adam Korycki
+ *
  * @date    13 Nov 2023
+ * @version 1.0.0
  *
  * @detail  This module uses the external interrupt peripheral to detect touch
  *          inputs. The peripheral is configured to generate an interrupt every
@@ -47,8 +50,8 @@
 #ifndef CAPTOUCH_H
 #define CAPTOUCH_H
 
-#include <Board.h>
-#include <timers.h>
+#include <BOARD.h>
+#include <Timers.h>
 #include <stdint.h>
 #include "stm32f4xx_hal.h"
 #include <stm32f4xx_hal_tim.h>

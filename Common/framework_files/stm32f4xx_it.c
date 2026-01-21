@@ -5,7 +5,7 @@
   ******************************************************************************
   * @attention
   *
-  * Copyright (c) 2023 STMicroelectronics.
+  * Copyright (c) 2024 STMicroelectronics.
   * All rights reserved.
   *
   * This software is licensed under terms that can be found in the LICENSE file
@@ -13,13 +13,29 @@
   * If no LICENSE file comes with this software, it is provided AS-IS.
   *
   ******************************************************************************
-**/
+  */
+
 /* Includes ------------------------------------------------------------------*/
-#include <Board.h>
-#include <ADC.h>
-#include <timers.h>
-#include <uart.h>
+#include "BOARD.h"
 #include "stm32f4xx_it.h"
+
+/* External variables --------------------------------------------------------*/
+
+extern ADC_HandleTypeDef hadc1;
+
+extern TIM_HandleTypeDef htim1;
+extern TIM_HandleTypeDef htim2;
+extern TIM_HandleTypeDef htim3;
+extern TIM_HandleTypeDef htim4;
+extern TIM_HandleTypeDef htim5;
+
+extern UART_HandleTypeDef huart1;
+extern UART_HandleTypeDef huart2;
+extern UART_HandleTypeDef huart6;
+
+extern DMA_HandleTypeDef hdma_usart1_rx;
+extern DMA_HandleTypeDef hdma_usart2_rx;
+extern DMA_HandleTypeDef hdma_usart6_rx;
 
 /******************************************************************************/
 /*           Cortex-M4 Processor Interruption and Exception Handlers          */
@@ -33,7 +49,7 @@ void NMI_Handler(void)
 
   /* USER CODE END NonMaskableInt_IRQn 0 */
   /* USER CODE BEGIN NonMaskableInt_IRQn 1 */
-  while (1)
+   while (1)
   {
   }
   /* USER CODE END NonMaskableInt_IRQn 1 */
@@ -152,24 +168,57 @@ void SysTick_Handler(void)
   /* USER CODE END SysTick_IRQn 1 */
 }
 
-/* *
+/******************************************************************************/
+/* STM32F4xx Peripheral Interrupt Handlers                                    */
+/* Add here the Interrupt Handlers for the used peripherals.                  */
+/* For the available peripheral interrupt handler names,                      */
+/* please refer to the startup file (startup_stm32f4xx.s).                    */
+/******************************************************************************/
+
+/**
+ * UART1_IRQHandler()
+ */
+void USART1_IRQHandler(void)
+{
+    HAL_UART_IRQHandler(&huart1);
+}
+
+/**
+ * UART2_IRQHandler()
+ */
+void USART2_IRQHandler(void)
+{
+    HAL_UART_IRQHandler(&huart2);
+}
+
+/**
+ * UART6_IRQHandler()
+ */
+void USART6_IRQHandler(void)
+{
+    HAL_UART_IRQHandler(&huart6);
+}
+
+
+/**
   * @brief This function handles ADC1 global interrupt.
   */
-// void ADC_IRQHandler(void)
-// {
-//   /* USER CODE BEGIN ADC_IRQn 0 */
+__attribute__((weak)) void ADC_IRQHandler(void)
+{
+  /* USER CODE BEGIN ADC_IRQn 0 */
 
-//   /* USER CODE END ADC_IRQn 0 */
-//   HAL_ADC_IRQHandler(&hadc1);
-//   /* USER CODE BEGIN ADC_IRQn 1 */
+  /* USER CODE END ADC_IRQn 0 */
+  HAL_ADC_IRQHandler(&hadc1);
+  /* USER CODE BEGIN ADC_IRQn 1 */
 
-//   /* USER CODE END ADC_IRQn 1 */
-// }
+  /* USER CODE END ADC_IRQn 1 */
+}
 
+// TODO: Investigate alternative PWM configurations.
 /**
   * @brief This function handles TIM2 global interrupt.
   */
-void TIM2_IRQHandler(void)
+__attribute__((weak)) void TIM2_IRQHandler(void)
 {
   /* USER CODE BEGIN TIM2_IRQn 0 */
 
@@ -181,29 +230,72 @@ void TIM2_IRQHandler(void)
 }
 
 /**
-  * @brief This function handles USART1 global interrupt.
+  * @brief This function handles TIM3 global interrupt.
   */
-void USART1_IRQHandler(void)
+__attribute__((weak)) void TIM3_IRQHandler(void)
 {
-  /* USER CODE BEGIN USART1_IRQn 0 */
+  /* USER CODE BEGIN TIM3_IRQn 0 */
 
-  /* USER CODE END USART1_IRQn 0 */
-  HAL_UART_IRQHandler(&huart1);
-  /* USER CODE BEGIN USART1_IRQn 1 */
+  /* USER CODE END TIM3_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim3);
+  /* USER CODE BEGIN TIM3_IRQn 1 */
 
-  /* USER CODE END USART1_IRQn 1 */
+  /* USER CODE END TIM3_IRQn 1 */
 }
 
 /**
-  * @brief This function handles USART6 global interrupt.
+  * @brief This function handles TIM4 global interrupt.
   */
-void USART6_IRQHandler(void)
+__attribute__((weak)) void TIM4_IRQHandler(void)
 {
-  /* USER CODE BEGIN USART6_IRQn 0 */
+  /* USER CODE BEGIN TIM4_IRQn 0 */
 
-  /* USER CODE END USART6_IRQn 0 */
-  HAL_UART_IRQHandler(&huart6);
-  /* USER CODE BEGIN USART6_IRQn 1 */
+  /* USER CODE END TIM4_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim4);
+  /* USER CODE BEGIN TIM4_IRQn 1 */
 
-  /* USER CODE END USART6_IRQn 1 */
+  /* USER CODE END TIM4_IRQn 1 */
 }
+
+/**
+  * @brief This function handles DMA1 stream5 global interrupt.
+  */
+void DMA1_Stream5_IRQHandler(void)
+{
+  /* USER CODE BEGIN DMA1_Stream5_IRQn 0 */
+
+  /* USER CODE END DMA1_Stream5_IRQn 0 */
+  HAL_DMA_IRQHandler(&hdma_usart2_rx);
+  /* USER CODE BEGIN DMA1_Stream5_IRQn 1 */
+
+  /* USER CODE END DMA1_Stream5_IRQn 1 */
+}
+
+/**
+  * @brief This function handles DMA2 stream1 global interrupt.
+  */
+ void DMA2_Stream1_IRQHandler(void)
+ {
+   /* USER CODE BEGIN DMA2_Stream1_IRQn 0 */
+ 
+   /* USER CODE END DMA2_Stream1_IRQn 0 */
+   HAL_DMA_IRQHandler(&hdma_usart6_rx);
+   /* USER CODE BEGIN DMA2_Stream1_IRQn 1 */
+ 
+   /* USER CODE END DMA2_Stream1_IRQn 1 */
+ }
+ 
+ /**
+   * @brief This function handles DMA2 stream2 global interrupt.
+   */
+ void DMA2_Stream2_IRQHandler(void)
+ {
+   /* USER CODE BEGIN DMA2_Stream2_IRQn 0 */
+ 
+   /* USER CODE END DMA2_Stream2_IRQn 0 */
+   HAL_DMA_IRQHandler(&hdma_usart1_rx);
+   /* USER CODE BEGIN DMA2_Stream2_IRQn 1 */
+ 
+   /* USER CODE END DMA2_Stream2_IRQn 1 */
+ }
+

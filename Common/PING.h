@@ -1,8 +1,14 @@
 /**
  * @file    PING.h
- * @brief   Ultrasonic Ping Sensor sensing module
+ *
+ * Ultrasonic Ping Sensor sensing module
+ *
+ * @author  jLab
  * @author  Adam Korycki
+ *
  * @date    November 9, 2023
+ * @version 1.0.0
+ *
  * @detail  This module uses the timer interrupt and extrenal trigger interrupt (EXTI) to drive the HC-SR04
  *          ultrasonic ranging sensor. 
  *          You will use GPIO pin PB8 (PWM_5) to toggle the 10 uS trigger pulse and GPIO pin PB5 (ENC_B) as an 
@@ -92,13 +98,12 @@
  * INCLUDES                                                                    *
  ******************************************************************************/
 #include <stdint.h>
-#include "Board.h"
-#include "timers.h"
+#include "BOARD.h"
+#include "Timers.h"
 #include "stm32f4xx_hal.h"
 #include "stm32f411xe.h"
 #include "stm32f4xx_hal_tim.h"
 
-TIM_HandleTypeDef htim3;
 
 /**
  * @function    PING_Init(void)

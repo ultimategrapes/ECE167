@@ -1,8 +1,13 @@
-/*
- * File:   pwm.h
- * Author: Adam Korycki
+/**
+ * @file    Pwm.h
  *
- * Created on October 5, 2023
+ * Drivers for PWM functionality with the Nucleo F411RE UCSC I/O Shield.
+ * 
+ * @author  jLab
+ * @author  Adam Korycki
+ *
+ * @date    7 Jan 2026
+ * @version 1.1.0
  */
 
 #ifndef PWM_H
@@ -13,12 +18,8 @@
 #include "stm32f411xe.h"
 #include "stm32f4xx_hal_tim.h"
 
-void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
 
-TIM_HandleTypeDef htim1;
-TIM_HandleTypeDef htim4;
-
-// pwm channel struct with timer and channel attributes + bit mask for book keeping
+// PWM channel struct with timer and channel attributes + bit mask for book keeping.
 typedef struct PWM {
     TIM_HandleTypeDef* timer;
     unsigned int channel;

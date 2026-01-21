@@ -4,17 +4,18 @@
  * Software module to communicate with the IMU over I2C.
  * Provides access to each raw sensor axis along with raw temperature.
  *
+ * @author  jLab
  * @author  Aaron Hunter
  * @author  Adam Korycki
  * 
- * @date    11 Apr 2022
+ * @date    5 Jan 2026
  */
 
 #include <stdio.h>
-#include <I2C.h>
+#include <BOARD.h>
 #include <BNO055.h> 
-#include <timers.h>
-#include <Board.h>
+#include <I2c.h>
+#include <Timers.h>
 
 
 /*  MODULE-LEVEL DEFINITIONS, MACROS    */
@@ -258,7 +259,7 @@ void DelayMicros(uint32_t microsec);
 int8_t BNO055_Init(void)
 {
     BOARD_Init(); // Initialize board and printf functionality.
-    TIMER_Init(); // Initialize timer module for delay functions.
+    Timers_Init(); // Initialize timer module for delay functions.
     if (I2C_Init() != SUCCESS)
     {
         printf("I2C initialization error\r\n");
@@ -455,8 +456,8 @@ int BNO055_ReadTemp(void)
 /*  PRIVATE FUNCTIONS   */
 void DelayMicros(uint32_t microsec)
 {
-    uint32_t curr_us = TIMERS_GetMicroSeconds();
-    while ((TIMERS_GetMicroSeconds() - curr_us) < microsec);
+    uint32_t curr_us = Timers_GetMicroSeconds();
+    while ((Timers_GetMicroSeconds() - curr_us) < microsec);
 }
 
 
@@ -472,7 +473,7 @@ void DelayMicros(uint32_t microsec)
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <Board.h>
+#include <BOARD.h>
 #include <BNO055.h>
 
 int main(void)
@@ -525,3 +526,4 @@ int main(void)
 
 
 #endif  /*  BNO055_TEST */
+

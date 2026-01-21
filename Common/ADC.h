@@ -1,13 +1,16 @@
+#ifndef ADC_H
+#define	ADC_H
 /**
  * @file    Adc.h
  *
  * Configure and read from ADC channels using the UCSC Nucleo I/O shield.
  *
- * @author  Adam Korycki
  * @author  HARE Lab
  * @author  jLab
+ * @author  Adam Korycki
  *
  * @date    16 Sep 2023
+ * @version 1.0.1
  *
  * @TODO    Switch to an interrupt-driven ADC framework that uses DMA to read/
  *          store data from each of the 7 channels when triggered. This special
@@ -15,9 +18,6 @@
  *          i.e. otherwise we cannot tell which ADC value was read by which
  *          ADC channel (values are mixed up).
  */
-#ifndef ADC_H
-#define	ADC_H
-
 #include <stdint.h>
 #include "stm32f4xx_hal.h"
 #include "stm32f4xx_hal_adc.h"
@@ -35,6 +35,16 @@
 #define ADC_MIN             0
 #define ADC_MAX             4095
 
+// ADC operating modes.
+typedef enum {
+  ADC_SINGLE_SHOT_POLLING,
+  ADC_SINGLE_SHOT_INTERRUPT,
+  ADC_SINGLE_SHOT_WATCHDOG,
+  ADC_CONTINUOUS_POLLING,
+  ADC_CONTINUOUS_INTERRUPT,
+  ADC_CONTINUOUS_WATCHDOG
+} Adc_Modes_t;
+
 #ifndef FALSE
 #define FALSE ((int8_t) 0)
 #endif  /*  FALSE   */
@@ -49,6 +59,7 @@
 #endif  /*  SUCCESS */
 
 ADC_HandleTypeDef hadc1;
+ADC_AnalogWDGConfTypeDef AnalogWDGConfig;
 
 
 /*  PROTOTYPES  */
@@ -62,7 +73,7 @@ int8_t ADC_Start(void);
 
 /** ADC_End()
  *
- * Disables the A/D subsystem and releases the pins used.
+ * Disables the ADC subsystem and releases the pins used.
  *
  * @return  (int8_t)    [SUCCESS, ERROR]
  */
@@ -78,13 +89,23 @@ int8_t ADC_End(void);
  */
 uint16_t ADC_Read(uint32_t channel);
 
-/** ADC_Init()
+/** ADC_Init(mode)
  *
- * Initializes the ADC subsystem with an interrupt; selects ADC Pin4 by default.
+ * Initializes the ADC subsystem as polling, interrupt, or watchdog-driven;
+ * selects ADC Pin4 by default.
  * 
+ * @param   (Adc_Modes_t)       [ADC_POLLING, ADC_INTERRUPT, ADC_WATCHDOG]
  * @return  (int8_t)    [SUCCESS, ERROR]
  */
-int8_t ADC_Init(void);
+int8_t ADC_Init(Adc_Modes_t mode);
 
+/** ADC_Watchdog_Config(high, low)
+ *
+ * Adjusts the analog watchdog hysteresis thresholds.
+ * 
+ * @param   (uint16_t)    Analog watchdog high threshold (12-bit)
+ * @return  (uint16_t)    Analog watchdog low threshold (12-bit)
+ */
+int8_t ADC_Watchdog_Config(uint16_t high, uint16_t low);
 
-#endif  /*  ADC_H   */
+#endif

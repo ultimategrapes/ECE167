@@ -1,15 +1,22 @@
-/*
- * File:   pwm.c
- * Author: Adam Korycki
+/**
+ * @file    Pwm.c
  *
- * Created on October 5, 2023
+ * Drivers for PWM functionality with the Nucleo F411RE UCSC I/O Shield.
+ * 
+ * @author  jLab
+ * @author  Adam Korycki
+ *
+ * @date    7 Jan 2026
+ * @version 1.1.0
  */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include <timers.h>
-#include <pwm.h>
+#include <Timers.h>
+#include <Pwm.h>
+
+
+/*  MODULE-LEVEL DEFINITIONS, MACROS    */
 
 // Boolean defines for TRUE, FALSE, SUCCESS and ERROR
 #ifndef FALSE
@@ -35,6 +42,64 @@ static unsigned int pwm_freq = 1000; // [1 khz] default frequency
 static uint32_t duty_cycles[NUM_CHANNELS]; // to store the duty cycles of each channel
 static uint8_t init_status = FALSE;
 static unsigned char pinsAdded = 0x00;
+ 
+
+/*  FUNCTIONS   */
+
+/** HAL_TIM_MspPostInit(TIM_HandleTypeDef* htim)
+ */
+/*
+void HAL_TIM_MspPostInit(TIM_HandleTypeDef* htim)
+{
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+  if(htim->Instance==TIM1)
+  {
+  // USER CODE BEGIN TIM1_MspPostInit 0 
+
+  // USER CODE END TIM1_MspPostInit 0 
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    //TIM1 GPIO Configuration
+    //PA8     ------> TIM1_CH1
+    //PA9     ------> TIM1_CH2
+    //PA10     ------> TIM1_CH3
+    //PA11     ------> TIM1_CH4
+    //
+    GPIO_InitStruct.Pin = GPIO_PIN_8|GPIO_PIN_9|GPIO_PIN_10|GPIO_PIN_11;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Alternate = GPIO_AF1_TIM1;
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  // USER CODE BEGIN TIM1_MspPostInit 1 
+
+  // USER CODE END TIM1_MspPostInit 1 
+  }
+  else if(htim->Instance==TIM4)
+  {
+  // USER CODE BEGIN TIM4_MspPostInit 0 
+
+  // USER CODE END TIM4_MspPostInit 0 
+
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    //TIM4 GPIO Configuration
+    //PB6     ------> TIM4_CH1
+    //PB8     ------> TIM4_CH3
+    //
+    GPIO_InitStruct.Pin = GPIO_PIN_6|GPIO_PIN_8;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Alternate = GPIO_AF2_TIM4;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  // USER CODE BEGIN TIM4_MspPostInit 1 
+
+  // USER CODE END TIM4_MspPostInit 1 
+  }
+
+}
+*/
 
 /**
  * @Function PWM_Init(void)
@@ -48,7 +113,7 @@ char PWM_Init(void) {
         TIM_ClockConfigTypeDef sClockSourceConfig = {0};
         TIM_MasterConfigTypeDef sMasterConfig = {0};
 
-        uint32_t system_clock_freq = TIMERS_GetSystemClockFreq() / 1000000; // system clock freq in Mhz
+        uint32_t system_clock_freq = Timers_GetSystemClockFreq() / 1000000; // system clock freq in Mhz
         htim1.Instance = TIM1;
         htim1.Init.Prescaler = system_clock_freq - 1; // setting prescaler for 1 Mhz timer clock
         htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
@@ -119,7 +184,7 @@ char PWM_AddPin(PWM PWM_x) {
         return ERROR;
     }
     if ((pinsAdded & PWM_x.mask) != 0) { // if pin has already been added return ERROR
-        printf("ERROR: this pwm pin has already been added!\r\n");
+        printf("ERROR: This pwm pin has already been added!\r\n");
         return ERROR;
     }
     TIM_OC_InitTypeDef sConfigOC = {0};
@@ -315,6 +380,7 @@ char PWM_End(void) {
     HAL_TIM_PWM_DeInit(&htim4);
     HAL_TIM_Base_DeInit(&htim1);
     HAL_TIM_Base_DeInit(&htim4);
+
     return SUCCESS;
 }
 
@@ -332,13 +398,13 @@ char PWM_End(void) {
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <Board.h>
-#include <timers.h>
-#include <pwm.h>
+#include <BOARD.h>
+#include <Timers.h>
+#include <Pwm.h>
 
 int main(void) {
     BOARD_Init();
-    TIMER_Init();
+    Timers_Init();
     if (PWM_Init() == SUCCESS) {
         printf("pwm initialized\r\n");
 
